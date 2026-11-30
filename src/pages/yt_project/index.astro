@@ -12,6 +12,7 @@ import { niches } from '../../yt_project/niches';
         <a class="niche" href={`/yt_project/${n.slug}`}>
           <img src={`/yt_project/${n.slug}-icon.png`} alt="" width="56" height="56" />
           <span>{n.title}</span>
+          <span class="score" aria-label={`Оценка ${n.score.toFixed(1)} из 10`}>{n.score.toFixed(1).replace('.', ',')}</span>
         </a>
       ))
     }
@@ -25,6 +26,7 @@ import { niches } from '../../yt_project/niches';
     gap: 16px;
   }
   .niche {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -40,6 +42,15 @@ import { niches } from '../../yt_project/niches';
   .niche:hover {
     border-color: var(--accent);
     transform: translateY(-2px);
+  }
+  .niche .score {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    opacity: 0.6;
   }
   .niche img {
     flex: none;
