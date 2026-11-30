@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { niches, type Niche } from '../../yt_project/niches';
+
+export function getStaticPaths() {
+  return niches.map((niche) => ({ params: { slug: niche.slug }, props: { niche } }));
+}
+const { niche } = Astro.props as { niche: Niche };
+const src = `/yt_project/${niche.slug}.webp`;
+---
+
+<Base section={{ href: '/yt_project', label: 'yt_project' }} title={`${niche.title} — yt_project`} description={niche.summary}>
+  <meta slot="head" name="robots" content="noindex" />
+  <a href={src} class="sheet" title="Открыть в полном размере">
+    <img src={src} alt={`Визитка ниши «${niche.title}»: ${niche.summary}`} width="1654" height="2339" />
+  </a>
+</Base>
+
+<style>
+  .sheet {
+    display: block;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .sheet img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+  }
+</style>

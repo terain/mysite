@@ -1,10 +1,49 @@
 ---
 import Base from '../../layouts/Base.astro';
-// Раздел «yt_project» (рядом с «Бэкендом»). Пока заготовка — содержимое добавим позже.
+import { niches } from '../../yt_project/niches';
+// Раздел «yt_project»: карточки ниш, по клику — визитка ниши. Список — src/yt_project/niches.ts.
 ---
 
 <Base section={{ href: '/yt_project', label: 'yt_project' }} title="yt_project">
   <meta slot="head" name="robots" content="noindex" />
-  <h1>yt_project</h1>
-  <p class="muted">Здесь пока пусто.</p>
+  <div class="niches">
+    {
+      niches.map((n) => (
+        <a class="niche" href={`/yt_project/${n.slug}`}>
+          <img src={`/yt_project/${n.slug}-icon.png`} alt="" width="56" height="56" />
+          <span>{n.title}</span>
+        </a>
+      ))
+    }
+  </div>
 </Base>
+
+<style>
+  .niches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .niche {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px 14px 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 18px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .niche:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .niche img {
+    flex: none;
+    width: 56px;
+    height: 56px;
+  }
+</style>
