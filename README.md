@@ -1,7 +1,7 @@
 # mysite
 
 Личный сайт: Astro на Node.js, свой сервер Hetzner за Caddy. База — SQLite, файлы и бэкапы — pCloud.
-Как всё устроено, наглядно: страница `/server`.
+Как всё устроено, наглядно: страница `/backend/device`.
 Адрес: https://strokov.me.
 
 ## Разделы
@@ -11,7 +11,8 @@
 | `/` | Пустая заглушка (разделы только по прямой ссылке) | `src/pages/index.astro` |
 | `/media/*` | Файлы из pCloud `<PCLOUD_ROOT>/media/` с кэшем на диске | `src/pages/media/[...path].ts` |
 | `/api/backup` | Бэкап базы в pCloud (только с сервера, токен `BACKUP_TOKEN`) | `src/pages/api/backup.ts` |
-| `/server` | Схема работы сайта и сервера | `src/pages/server/index.astro` |
+| `/backend` | Бэкенд: карточки-категории | `src/pages/backend/index.astro` (список `categories`) |
+| `/backend/device` | Устройство: схема работы сайта и сервера (`/server` перенаправляет сюда) | `src/pages/backend/device.astro` |
 
 ## Локально
 

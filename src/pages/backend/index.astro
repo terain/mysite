@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+// Раздел «Бэкенд»: карточки-категории. Новая категория — строка в списке и страница в src/pages/backend/.
+
+interface Category {
+  href: string;
+  title: string;
+  text: string;
+}
+const categories: Category[] = [
+  { href: '/backend/device', title: 'Устройство', text: 'Как устроены сайт и сервер: схема, обновления, где лежат данные.' },
+];
+---
+
+<Base section={{ href: '/backend', label: 'Бэкенд' }} title="Бэкенд">
+  <meta slot="head" name="robots" content="noindex" />
+  <h1>Бэкенд</h1>
+  <div class="cards categories">
+    {
+      categories.map((c) => (
+        <a class="card" href={c.href}>
+          <h2>{c.title}</h2>
+          <p>{c.text}</p>
+        </a>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .categories {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .categories .card {
+    border-radius: 18px;
+    padding: 20px 22px;
+    min-height: 120px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .categories .card:hover {
+    transform: translateY(-2px);
+  }
+</style>

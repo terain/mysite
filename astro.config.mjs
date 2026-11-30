@@ -8,6 +8,8 @@ export default defineConfig({
   site: 'https://strokov.me',
   output: 'static',
   adapter: node({ mode: 'standalone' }),
+  // Схема переехала в раздел «Бэкенд».
+  redirects: { '/server': '/backend/device' },
   security: {
     // Caddy передаёт X-Forwarded-Host/Proto: доверяем им только для своих адресов,
     // иначе проверка Origin у POST-форм сравнивала бы https с http.

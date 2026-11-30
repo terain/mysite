@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-// Схема работы сайта на своём сервере. Раздел сам по себе, ссылок на него нет.
+// Схема работы сайта на своём сервере. Категория «Устройство» раздела «Бэкенд».
 
 interface Box {
   x: number;
@@ -20,7 +20,7 @@ const boxes: Box[] = [
   { x: 260, y: 60, w: 410, h: 56, title: 'Caddy, порты 80 и 443', sub: 'HTTPS-сертификат, сжатие, кэш', kind: 'in' },
   { x: 260, y: 150, w: 410, h: 56, title: 'Сайт: Node.js + Astro', sub: '~/mysite, 127.0.0.1:4321', kind: 'in' },
   { x: 260, y: 240, w: 125, h: 64, title: 'Страницы', sub: 'готовые HTML', kind: 'in' },
-  { x: 402.5, y: 240, w: 125, h: 64, title: 'База SQLite', sub: 'места, квест', kind: 'in' },
+  { x: 402.5, y: 240, w: 125, h: 64, title: 'База SQLite', sub: 'пока пустая', kind: 'in' },
   { x: 545, y: 240, w: 125, h: 64, title: 'Кэш картинок', sub: '/media, 7 дней', kind: 'in' },
   { x: 260, y: 340, w: 410, h: 64, title: 'Таймеры', sub: 'обновление раз в 2 мин · бэкап в 03:00 UTC', kind: 'in' },
 ];
@@ -48,7 +48,7 @@ const arrows: Arrow[] = [
 ];
 ---
 
-<Base section={{ href: '/server', label: 'Сервер' }} title="Как работает сайт">
+<Base section={{ href: '/backend', label: 'Бэкенд' }} title="Как работает сайт">
   <meta slot="head" name="robots" content="noindex" />
   <h1>Как работает сайт</h1>
   <p class="muted">
