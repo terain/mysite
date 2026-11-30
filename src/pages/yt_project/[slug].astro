@@ -14,9 +14,33 @@ const src = `/yt_project/${niche.slug}.webp`;
   <a href={src} class="sheet" title="Открыть в полном размере">
     <img src={src} alt={`Визитка ниши «${niche.title}»: ${niche.summary}`} width="1654" height="2339" />
   </a>
+  <section class="how">
+    <p><b>Что:</b> {niche.what}</p>
+    <p><b>Как:</b></p>
+    <ol>
+      {niche.how.map((step) => <li>{step}</li>)}
+    </ol>
+  </section>
 </Base>
 
 <style>
+  .how {
+    max-width: 860px;
+    margin: 20px auto 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .how p {
+    margin: 0 0 6px;
+  }
+  .how ol {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--muted);
+  }
+  .how li + li {
+    margin-top: 4px;
+  }
   .sheet {
     display: block;
     max-width: 860px;
