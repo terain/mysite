@@ -9,7 +9,7 @@ export default defineConfig({
   output: 'static',
   adapter: node({ mode: 'standalone' }),
   // Схема переехала в раздел «Бэкенд».
-  redirects: { '/server': '/backend/device' },
+  redirects: { '/server': '/backend/device', '/backend/yt_project': '/yt_project' },
   security: {
     // Caddy передаёт X-Forwarded-Host/Proto: доверяем им только для своих адресов,
     // иначе проверка Origin у POST-форм сравнивала бы https с http.

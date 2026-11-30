@@ -11,8 +11,8 @@
 | `/` | Пустая заглушка (разделы только по прямой ссылке) | `src/pages/index.astro` |
 | `/media/*` | Файлы из pCloud `<PCLOUD_ROOT>/media/` с кэшем на диске | `src/pages/media/[...path].ts` |
 | `/api/backup` | Бэкап базы в pCloud (только с сервера, токен `BACKUP_TOKEN`) | `src/pages/api/backup.ts` |
+| `/yt_project` | yt_project (пока заготовка) | `src/pages/yt_project/index.astro` |
 | `/backend` | Бэкенд: карточки-категории | `src/pages/backend/index.astro` (список `categories`) |
-| `/backend/yt_project` | yt_project (пока заготовка) | `src/pages/backend/yt_project.astro` |
 | `/backend/costs` | Расходы: сервер, домен, итоги | `src/pages/backend/costs.astro` (список `costs`) |
 | `/backend/device` | Устройство: схема работы сайта и сервера (`/server` перенаправляет сюда) | `src/pages/backend/device.astro` |
 
