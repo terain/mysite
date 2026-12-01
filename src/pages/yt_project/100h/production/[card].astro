@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import ProdLogo from '../../../../yt_project/ProdLogo.astro';
 import { cards, type ProdCard } from '../../../../yt_project/production100h';
 
 export function getStaticPaths() {
@@ -14,7 +15,10 @@ const { card } = Astro.props as { card: ProdCard };
     <a href="/yt_project/100h">Хобби за 100 часов</a> / <a href="/yt_project/100h/production">Продакшн</a> / {card.title}
   </p>
   <article>
-    <h1>{card.title}</h1>
+    <div class="head">
+      <ProdLogo kind={card.kind ?? 'template'} />
+      <h1>{card.title}</h1>
+    </div>
     <p class="summary">{card.summary}</p>
     {card.status && <p class="status">Статус: <b>{card.status}</b></p>}
     {
@@ -46,8 +50,14 @@ const { card } = Astro.props as { card: ProdCard };
     font-size: 16px;
     line-height: 1.5;
   }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
   h1 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: 30px;
   }
   .summary {
