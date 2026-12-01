@@ -1,14 +1,14 @@
 ---
 // Логотип карточки продакшна: круг с картинкой и подпись категории под ним.
-// 100h — песочные часы (оранжевый), 30d — календарь (зелёный), шаблон — лист (серый).
+// 100h — песочные часы (оранжевый), 30d — календарь (зелёный), tool — гаечный ключ (синий), шаблон — лист (серый).
 interface Props {
-  kind: 'template' | '100h' | '30d';
+  kind: 'template' | '100h' | '30d' | 'tool';
 }
 const { kind } = Astro.props;
-const label = { template: 'шаблон', '100h': '100h', '30d': '30d' }[kind];
+const label = { template: 'шаблон', '100h': '100h', '30d': '30d', tool: 'tool' }[kind];
 ---
 
-<span class:list={['logo', kind === '100h' ? 'h' : kind === '30d' ? 'd' : 't']}>
+<span class:list={['logo', kind === '100h' ? 'h' : kind === '30d' ? 'd' : kind === 'tool' ? 'w' : 't']}>
   <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
     {
       kind === '100h' && (
@@ -44,6 +44,15 @@ const label = { template: 'шаблон', '100h': '100h', '30d': '30d' }[kind];
         </>
       )
     }
+    {
+      kind === 'tool' && (
+        <>
+          <circle cx="28" cy="28" r="26" fill="#DDE8F6" stroke="#3B6FB6" stroke-width="2" />
+          <path d="M37.5 14.5 A8 8 0 0 0 28.6 25 L16 37.6 A3 3 0 0 0 20.4 42 L33 29.4 A8 8 0 0 0 43.5 20.5 L38.6 25.4 L34 24 L32.6 19.4 Z" fill="#3B6FB6" stroke="#2A5590" stroke-width="1.2" stroke-linejoin="round" />
+          <circle cx="18.3" cy="39.7" r="1.4" fill="#DDE8F6" />
+        </>
+      )
+    }
   </svg>
   <small>{label}</small>
 </span>
@@ -67,6 +76,9 @@ const label = { template: 'шаблон', '100h': '100h', '30d': '30d' }[kind];
   }
   .d small {
     color: #3e8e57;
+  }
+  .w small {
+    color: #3b6fb6;
   }
   .t small {
     color: var(--muted);
