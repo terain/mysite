@@ -12,6 +12,7 @@ export default defineConfig({
   redirects: { '/server': '/backend/device', '/backend/yt_project': '/yt_project',
     // Старый адрес ниши «Хобби за 100 часов».
     '/yt_project/hobby-100h': '/yt_project/100h',
+    '/yt_project/100h/production/3d-printing': '/yt_project/100h/production/tools',
   },
   security: {
     // Caddy передаёт X-Forwarded-Host/Proto: доверяем им только для своих адресов,
