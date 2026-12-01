@@ -4,8 +4,8 @@ import ProdLogo from '../../../../yt_project/ProdLogo.astro';
 import { cards } from '../../../../yt_project/production100h';
 const groups = [
   { title: '', list: cards.filter((c) => c.kind === 'template') },
-  { title: '100 часов — большие выпуски', list: cards.filter((c) => c.kind === '100h') },
-  { title: '30 дней — фоновые хобби', list: cards.filter((c) => c.kind === '30d') },
+  { title: '30 дней', list: cards.filter((c) => c.kind === '30d') },
+  { title: '100 часов', list: cards.filter((c) => c.kind === '100h') },
 ];
 // «Хобби за 100 часов» → Продакшн: первая карточка — шаблон, дальше — хобби по одной на выпуск.
 ---
