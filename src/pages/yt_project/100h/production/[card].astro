@@ -1,0 +1,77 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { cards, type ProdCard } from '../../../../yt_project/production100h';
+
+export function getStaticPaths() {
+  return cards.map((card) => ({ params: { card: card.slug }, props: { card } }));
+}
+const { card } = Astro.props as { card: ProdCard };
+---
+
+<Base section={{ href: '/yt_project', label: 'yt_project' }} title={`${card.title} — Продакшн — Хобби за 100 часов`} description={card.summary}>
+  <meta slot="head" name="robots" content="noindex" />
+  <p class="crumbs">
+    <a href="/yt_project/100h">Хобби за 100 часов</a> / <a href="/yt_project/100h/production">Продакшн</a> / {card.title}
+  </p>
+  <article>
+    <h1>{card.title}</h1>
+    <p class="summary">{card.summary}</p>
+    {card.status && <p class="status">Статус: <b>{card.status}</b></p>}
+    {
+      card.sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <ul>
+            {s.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .crumbs {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  article {
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 30px;
+  }
+  .summary {
+    margin: 0 0 20px;
+    color: var(--muted);
+  }
+  section {
+    margin-top: 18px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #b95a22;
+  }
+  ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  li + li {
+    margin-top: 4px;
+  }
+</style>

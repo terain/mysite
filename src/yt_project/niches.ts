@@ -10,6 +10,8 @@ export interface Niche {
   what: string;
   /** Как делаем — короткие шаги под визиткой */
   how: string[];
+  /** Есть раздел «Продакшн»: /yt_project/<slug>/production */
+  production?: boolean;
 }
 
 export const niches: Niche[] = [
@@ -105,7 +107,8 @@ export const niches: Niche[] = [
     ],
   },
   {
-    slug: 'hobby-100h',
+    slug: '100h',
+    production: true,
     title: 'Хобби за 100 часов',
     summary: 'Обычный парень пробует хобби 100 часов и честно говорит: сколько стоит, сложно ли, затягивает ли',
     score: 6.2,

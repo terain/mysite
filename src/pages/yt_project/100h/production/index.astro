@@ -1,0 +1,91 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { cards } from '../../../../yt_project/production100h';
+// «Хобби за 100 часов» → Продакшн: первая карточка — шаблон, дальше — хобби по одной на выпуск.
+---
+
+<Base section={{ href: '/yt_project', label: 'yt_project' }} title="Продакшн — Хобби за 100 часов">
+  <meta slot="head" name="robots" content="noindex" />
+  <p class="crumbs"><a href="/yt_project/100h">Хобби за 100 часов</a> / Продакшн</p>
+  <div class="cards">
+    {
+      cards.map((c, i) => (
+        <a class="card" href={`/yt_project/100h/production/${c.slug}`}>
+          <span class="num">{c.slug === 'template' ? 'Ш' : i}</span>
+          <span class="text">
+            <b>{c.title}</b>
+            <small>{c.summary}</small>
+          </span>
+          {c.status && <span class="status">{c.status}</span>}
+        </a>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .crumbs {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px 14px 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fce5d6;
+    border: 2px solid #e8894a;
+    color: #b95a22;
+    font-weight: 700;
+    font-size: 22px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .text b {
+    font-size: 18px;
+  }
+  .text small {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .status {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+</style>

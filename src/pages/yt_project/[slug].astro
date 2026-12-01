@@ -21,6 +21,20 @@ const src = `/yt_project/${niche.slug}.webp`;
       {niche.how.map((step) => <li>{step}</li>)}
     </ol>
   </section>
+  {
+    niche.production && (
+      <a class="prod" href={`/yt_project/${niche.slug}/production`}>
+        <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+          <circle cx="28" cy="28" r="26" fill="#FCE5D6" stroke="#E8894A" stroke-width="2" />
+          <rect x="15" y="24" width="26" height="17" rx="2" fill="#B95A22" />
+          <path d="M15 17 L40 13 L41 19 L16 23 Z" fill="#E8894A" />
+          <path d="M20 16.2 L23 21.8 M27 15.1 L30 20.7 M34 14 L37 19.6" stroke="#FCE5D6" stroke-width="2" />
+        </svg>
+        <span>Продакшн</span>
+        <small>шаблон выпуска и карточки хобби</small>
+      </a>
+    )
+  }
 </Base>
 
 <style>
@@ -40,6 +54,35 @@ const src = `/yt_project/${niche.slug}.webp`;
   }
   .how li + li {
     margin-top: 4px;
+  }
+  .prod {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    column-gap: 16px;
+    align-items: center;
+    max-width: 860px;
+    margin: 28px auto 0;
+    padding: 14px 20px 14px 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .prod:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .prod svg {
+    grid-row: span 2;
+  }
+  .prod span {
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .prod small {
+    color: var(--muted);
+    font-size: 14px;
   }
   .sheet {
     display: block;
