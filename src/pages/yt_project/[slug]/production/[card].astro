@@ -1,0 +1,91 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import ProdLogo from '../../../../yt_project/ProdLogo.astro';
+import { niches, type Niche } from '../../../../yt_project/niches';
+import { productions } from '../../../../yt_project/productions';
+import type { ProdCard } from '../../../../yt_project/production';
+
+export function getStaticPaths() {
+  return niches
+    .filter((n) => productions[n.slug])
+    .flatMap((niche) => productions[niche.slug].cards.map((card) => ({ params: { slug: niche.slug, card: card.slug }, props: { niche, card } })));
+}
+const { niche, card } = Astro.props as { niche: Niche; card: ProdCard };
+---
+
+<Base section={{ href: '/yt_project', label: 'yt_project' }} title={`${card.title} — Продакшн — ${niche.title}`} description={card.summary}>
+  <meta slot="head" name="robots" content="noindex" />
+  <p class="crumbs">
+    <a href={`/yt_project/${niche.slug}`}>{niche.title}</a> / <a href={`/yt_project/${niche.slug}/production`}>Продакшн</a> / {card.title}
+  </p>
+  <article>
+    <div class="head">
+      <ProdLogo kind={card.kind ?? 'template'} />
+      <h1>{card.title}</h1>
+    </div>
+    <p class="summary">{card.summary}</p>
+    {card.status && <p class="status">Статус: <b>{card.status}</b></p>}
+    {
+      card.sections.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <ul>
+            {s.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .crumbs {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  article {
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 30px;
+  }
+  .summary {
+    margin: 0 0 20px;
+    color: var(--muted);
+  }
+  section {
+    margin-top: 18px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #b95a22;
+  }
+  ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  li + li {
+    margin-top: 4px;
+  }
+</style>
