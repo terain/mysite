@@ -1,21 +1,8 @@
 // «Хобби за 100 часов» → Продакшн: /yt_project/100h/production.
 // Первая карточка — шаблон, дальше — карточки хобби, по одной на видео, в двух категориях:
 // 100h — большие выпуски «100 часов», 30d — фоновые «30 дней» (вложения и ожидание, а не руки).
-export interface Section {
-  title: string;
-  items: string[];
-}
-
-export interface ProdCard {
-  slug: string;
-  title: string;
-  summary: string;
-  /** Категория; проставляется в `cards` по массиву */
-  kind?: 'template' | '100h' | '30d' | 'tool';
-  /** Только у карточек хобби */
-  status?: 'идея' | 'съёмка' | 'монтаж' | 'вышел';
-  sections: Section[];
-}
+import type { ProdCard } from './production';
+export type { ProdCard, Section } from './production';
 
 export const template: ProdCard = {
   slug: 'template',

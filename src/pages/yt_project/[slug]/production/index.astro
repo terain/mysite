@@ -1,25 +1,27 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import ProdLogo from '../../../../yt_project/ProdLogo.astro';
-import { cards } from '../../../../yt_project/production100h';
-const groups = [
-  { title: '', list: cards.filter((c) => c.kind === 'template' || c.kind === 'tool') },
-  { title: '30 дней', list: cards.filter((c) => c.kind === '30d') },
-  { title: '100 часов', list: cards.filter((c) => c.kind === '100h') },
-];
-// «Хобби за 100 часов» → Продакшн: первая карточка — шаблон, дальше — хобби по одной на выпуск.
+import { niches, type Niche } from '../../../../yt_project/niches';
+import { productions, type Production } from '../../../../yt_project/productions';
+// Ниша → Продакшн: первая группа — шаблон и инструменты, дальше — выпуски по категориям.
+
+export function getStaticPaths() {
+  return niches.filter((n) => productions[n.slug]).map((niche) => ({ params: { slug: niche.slug }, props: { niche, prod: productions[niche.slug] } }));
+}
+const { niche, prod } = Astro.props as { niche: Niche; prod: Production };
+const groups = prod.groups.map((g) => ({ title: g.title, list: prod.cards.filter((c) => g.kinds.includes(c.kind ?? 'template')) }));
 ---
 
-<Base section={{ href: '/yt_project', label: 'yt_project' }} title="Продакшн — Хобби за 100 часов">
+<Base section={{ href: '/yt_project', label: 'yt_project' }} title={`Продакшн — ${niche.title}`}>
   <meta slot="head" name="robots" content="noindex" />
-  <p class="crumbs"><a href="/yt_project/100h">Хобби за 100 часов</a> / Продакшн</p>
+  <p class="crumbs"><a href={`/yt_project/${niche.slug}`}>{niche.title}</a> / Продакшн</p>
   {
     groups.map((g) => (
       <>
         {g.title && <h2>{g.title}</h2>}
         <div class="cards">
           {g.list.map((c) => (
-            <a class="card" href={`/yt_project/100h/production/${c.slug}`}>
+            <a class="card" href={`/yt_project/${niche.slug}/production/${c.slug}`}>
               <ProdLogo kind={c.kind ?? 'template'} />
               <span class="text">
                 <b>{c.title}</b>
