@@ -22,7 +22,7 @@ export const productions: Record<string, Production> = {
     cards: cards100h,
   },
   'ai-plays': {
-    sub: 'шаблон сезона, движок ботов и карточки игр',
+    sub: 'шаблон сезона, движок «управляющий + пешки» и карточки игр',
     groups: [
       { title: '', kinds: ['template', 'tool'] },
       { title: 'Сезоны', kinds: ['season'] },
