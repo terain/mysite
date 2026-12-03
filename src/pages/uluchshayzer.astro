@@ -52,7 +52,6 @@
       <span class="opt">Качество
         <select id="res"><option value="64">Быстро</option><option value="96">Хорошо</option><option value="128" selected>Отлично</option><option value="160">Ультра</option><option value="200">Максимум</option></select>
       </span>
-      <button id="srcDemo">Попробовать на примере</button>
     </div>
     <canvas id="out"></canvas>
     <div class="bar"><div id="prog"></div></div>
@@ -87,15 +86,6 @@ function sample(img, size) {
   g.imageSmoothingQuality = 'high';
   g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
   return g.getImageData(0, 0, size, size).data;
-}
-function demoImage() {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 256, 256);
-  ['#ff004c','#ff9a00','#ffe600','#29d17a','#00a2ff','#7b2bff'].forEach((col, i, a) => gr.addColorStop(i / (a.length - 1), col));
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 40; i++) { g.fillStyle = `hsla(${Math.random()*360},90%,${20+Math.random()*70}%,.8)`; g.beginPath(); g.arc(Math.random()*256, Math.random()*256, 8+Math.random()*30, 0, 7); g.fill(); }
-  return loadImage(c.toDataURL());
 }
 
 const out = $('out'), og = out.getContext('2d');
@@ -221,7 +211,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function setSource(img) { srcImg = img; prepare(); setStatus('Фото загружено. Жми «Улучшить фото».'); }
 $('srcFile').onchange = async e => { const f = e.target.files[0]; if (f) setSource(await loadImage(URL.createObjectURL(f))); };
-$('srcDemo').onclick = async () => setSource(await demoImage());
 $('res').onchange = prepare;
 const drop = $('drop');
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
