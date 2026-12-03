@@ -16,6 +16,7 @@
 | `/backend` | Бэкенд: карточки-категории | `src/pages/backend/index.astro` (список `categories`) |
 | `/backend/costs` | Расходы: сервер, домен, итоги | `src/pages/backend/costs.astro` (список `costs`) |
 | `/backend/device` | Устройство: схема работы сайта и сервера (`/server` перенаправляет сюда) | `src/pages/backend/device.astro` |
+| `/улучшайзер` | «Улучшайзер Pro»: розыгрыш под видом улучшения фото, пиксели собираются в портрет (картинка-цель зашита в страницу) | `src/pages/улучшайзер.astro` |
 
 ## Локально
 
