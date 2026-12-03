@@ -1,8 +1,122 @@
 ---
 import Base from '../layouts/Base.astro';
-// Заглушка: разделы открываются только по прямой ссылке.
+// Главная — визитка. Возраст и число дней считаются от даты рождения:
+// при сборке (на случай без JS) и заново в браузере, чтобы цифры не устаревали.
+
+const BORN = '2004-01-18';
+
+function plural(n: number, one: string, few: string, many: string) {
+  const a = n % 100;
+  const b = n % 10;
+  if (a >= 11 && a <= 14) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+function age(born: Date, now: Date) {
+  let years = now.getFullYear() - born.getFullYear();
+  if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) years--;
+  const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(born.getFullYear(), born.getMonth(), born.getDate())) / 864e5);
+  return { years, days };
+}
+const { years, days } = age(new Date(BORN), new Date());
+const fmt = (n: number) => n.toLocaleString('ru-RU');
 ---
 
-<Base title="strokov.me">
+<Base title="Максим Строков" description="Максим Строков — визитка.">
   <meta slot="head" name="robots" content="noindex" />
+  <section class="me">
+    <img src="/me.webp" alt="Максим Строков" width="640" height="640" />
+    <div>
+      <h1>Максим Строков</h1>
+      <dl>
+        <dt>Возраст</dt>
+        <dd id="age" data-born={BORN}>
+          <span class="years">{years} {plural(years, 'год', 'года', 'лет')}</span>{' '}
+          <span class="days muted">· {fmt(days)} {plural(days, 'день', 'дня', 'дней')}</span>
+        </dd>
+        <dt>Язык</dt>
+        <dd>Русскоязычный</dd>
+        <dt>Образование</dt>
+        <dd>Бакалавр, математико-информационная направленность</dd>
+      </dl>
+    </div>
+  </section>
 </Base>
+
+<script>
+  // Пересчитать по дате посетителя: статическая страница собрана в день деплоя.
+  const el = document.getElementById('age');
+  if (el?.dataset.born) {
+    const [y, m, d] = el.dataset.born.split('-').map(Number);
+    const now = new Date();
+    let years = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) years--;
+    const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5);
+    const plural = (n: number, f: [string, string, string]) => {
+      const a = n % 100, b = n % 10;
+      return a >= 11 && a <= 14 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2];
+    };
+    el.querySelector('.years')!.textContent = `${years} ${plural(years, ['год', 'года', 'лет'])}`;
+    el.querySelector('.days')!.textContent = `· ${days.toLocaleString('ru-RU')} ${plural(days, ['день', 'дня', 'дней'])}`;
+  }
+</script>
+
+<style>
+  .me {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding-top: 24px;
+  }
+  .me img {
+    flex: none;
+    width: 240px;
+    height: 240px;
+    border-radius: 24px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: 36px;
+    line-height: 1.15;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 0;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .me {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      padding-top: 0;
+    }
+    .me img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 1;
+    }
+    h1 {
+      font-size: 30px;
+    }
+    dl {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    dt {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  }
+</style>

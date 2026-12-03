@@ -8,7 +8,7 @@
 
 | Путь | Что там | Где править |
 | --- | --- | --- |
-| `/` | Пустая заглушка (разделы только по прямой ссылке) | `src/pages/index.astro` |
+| `/` | Визитка: фото (`public/me.webp`), возраст считается от даты рождения | `src/pages/index.astro` |
 | `/media/*` | Файлы из pCloud `<PCLOUD_ROOT>/media/` с кэшем на диске | `src/pages/media/[...path].ts` |
 | `/api/backup` | Бэкап базы в pCloud (только с сервера, токен `BACKUP_TOKEN`) | `src/pages/api/backup.ts` |
 | `/yt_project` | yt_project: карточки ниш YouTube-канала | список `src/yt_project/niches.ts`, картинки `public/yt_project/` |
