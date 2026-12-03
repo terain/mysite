@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-// Главная — визитка. Возраст и число дней считаются от даты рождения:
+// Главная — визитка. Возраст «N лет и M дней» (дни — с последнего дня рождения) считается от даты рождения:
 // при сборке (на случай без JS) и заново в браузере, чтобы цифры не устаревали.
 
 const BORN = '2004-01-18';
@@ -16,7 +16,8 @@ function plural(n: number, one: string, few: string, many: string) {
 function age(born: Date, now: Date) {
   let years = now.getFullYear() - born.getFullYear();
   if (now.getMonth() < born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() < born.getDate())) years--;
-  const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(born.getFullYear(), born.getMonth(), born.getDate())) / 864e5);
+  // Дни с последнего дня рождения
+  const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(born.getFullYear() + years, born.getMonth(), born.getDate())) / 864e5);
   return { years, days };
 }
 const { years, days } = age(new Date(BORN), new Date());
@@ -33,7 +34,7 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
         <dt>Возраст</dt>
         <dd id="age" data-born={BORN}>
           <span class="years">{years} {plural(years, 'год', 'года', 'лет')}</span>{' '}
-          <span class="days muted">· {fmt(days)} {plural(days, 'день', 'дня', 'дней')}</span>
+          <span class="days">и {fmt(days)} {plural(days, 'день', 'дня', 'дней')}</span>
         </dd>
         <dt>Язык</dt>
         <dd>Русскоязычный</dd>
@@ -52,13 +53,13 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
     const now = new Date();
     let years = now.getFullYear() - y;
     if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) years--;
-    const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5);
+    const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y + years, m - 1, d)) / 864e5);
     const plural = (n: number, f: [string, string, string]) => {
       const a = n % 100, b = n % 10;
       return a >= 11 && a <= 14 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2];
     };
     el.querySelector('.years')!.textContent = `${years} ${plural(years, ['год', 'года', 'лет'])}`;
-    el.querySelector('.days')!.textContent = `· ${days.toLocaleString('ru-RU')} ${plural(days, ['день', 'дня', 'дней'])}`;
+    el.querySelector('.days')!.textContent = `и ${days.toLocaleString('ru-RU')} ${plural(days, ['день', 'дня', 'дней'])}`;
   }
 </script>
 
