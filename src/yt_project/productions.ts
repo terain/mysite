@@ -2,6 +2,7 @@
 import type { ProdCard, ProdKind } from './production';
 import { cards as cards100h } from './production100h';
 import { cards as cardsAiPlays } from './productionAiPlays';
+import { cards as cardsManga } from './productionManga';
 
 export interface Production {
   /** Подпись на кнопке «Продакшн» на странице ниши */
@@ -28,5 +29,10 @@ export const productions: Record<string, Production> = {
       { title: 'Сезоны', kinds: ['season'] },
     ],
     cards: cardsAiPlays,
+  },
+  'manga-dub': {
+    sub: 'шаблон главы и конвейер: перевод, раскраска, озвучка, монтаж',
+    groups: [{ title: '', kinds: ['template', 'tool'] }],
+    cards: cardsManga,
   },
 };
