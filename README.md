@@ -13,6 +13,7 @@
 | `/dnd/map` | Карта мира DnD | `src/content/dnd-map/`, тайлы `public/dnd/map/` |
 | `/quest` | Квест | Markdown в `src/content/quest/`, ответы в D1 |
 | `/misc` | Другое | Markdown в `src/content/misc/` |
+| `/улучшайзер` | «Улучшайзер Pro»: розыгрыш под видом улучшения фото, пиксели фото собираются в портрет (картинка-цель зашита в страницу) | `src/pages/улучшайзер.astro` |
 | `/media/*` | Файлы из pCloud `<PCLOUD_ROOT>/media/` с кэшем | `src/pages/media/[...path].ts` |
 | `/api/places` | Места для карты | `src/pages/api/places.ts` |
 | `/api/suggestions` | Приём предложений мест с карты | `src/pages/api/suggestions.ts` |
