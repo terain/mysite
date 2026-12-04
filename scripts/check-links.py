@@ -1,6 +1,10 @@
 """Проверка внутренних ссылок собранного сайта: python3 scripts/check-links.py [dist/client]
 Каждая ссылка/картинка с адресом на сайте должна вести на настоящую страницу или файл —
 не на редирект из src/redirects.mjs и не в пустоту. Запускать из корня репозитория после npm run build."""
+import html
+import os
+import re
+import sys
 from collections import defaultdict
 root = sys.argv[1] if len(sys.argv) > 1 else 'dist/client'
 redir = dict(re.findall(r"'(/[^']*)':\s*'(/[^']*)'", open('src/redirects.mjs').read()))

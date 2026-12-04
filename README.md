@@ -28,6 +28,8 @@ magick -density 1000 scripts/vizitka/vizitka.pdf -background white -flatten -res
   -gravity center -extent 1200x630 -quality 92 public/og.jpg
 ```
 
+Проверка ссылок после сборки: `python3 scripts/check-links.py` — все внутренние ссылки должны вести на страницы, а не на редиректы.
+
 ## Локально
 
 ```sh
