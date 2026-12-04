@@ -28,6 +28,7 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
 // Новая карточка — строка здесь и <dialog id="topic-<id>"> с текстом ниже в разметке.
 const topics = [
   { id: 'about', title: 'О себе', text: 'Рост, вес, привычки, характер.' },
+  { id: 'relations', title: 'Отношения', text: 'Договорённость и совпадение в главном.' },
   { id: 'finance', title: 'Отношение к деньгам', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' },
   { id: 'plans', title: 'Планы на будущее', text: 'Казахстан, домик в селе, своё хозяйство.' },
   { id: 'life', title: 'Быт', text: 'Рутину берёт техника, в мелочах — компромиссы.' },
@@ -84,6 +85,17 @@ const topics = [
       <dt>Общение</dt>
       <dd>Говорю коротко и по делу</dd>
     </dl>
+  </dialog>
+
+  <dialog id="topic-relations" class="sheet" aria-labelledby="topic-relations-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-relations-title">Отношения</h2>
+    <p class="lead">
+      Для меня отношения — это договорённость. Каждый из двоих готов что-то отдать и чем-то пожертвовать, хочет
+      что-то получить и по-своему видит будущее. Если в принципиальных вещах мы не сходимся, не нужно мучиться и
+      тратить время друг друга. Лучше в самом начале признать, что мы не подходим, и искать того, с кем взгляды
+      совпадают.
+    </p>
   </dialog>
 
   <dialog id="topic-finance" class="sheet" aria-labelledby="topic-finance-title">
@@ -217,6 +229,10 @@ const topics = [
     color: var(--text);
     cursor: pointer;
     transition: border-color 0.15s, transform 0.15s;
+  }
+  /* Нечётное число карточек: последняя на всю ширину, чтобы не висела одна. */
+  .topic:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .topic:hover {
     border-color: var(--accent);
