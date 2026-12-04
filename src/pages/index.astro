@@ -30,6 +30,7 @@ const topics = [
   { id: 'about', title: 'О себе', text: 'Рост, вес, привычки, характер.' },
   { id: 'finance', title: 'Финансы', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' },
   { id: 'plans', title: 'Планы на будущее', text: 'Казахстан, домик в селе, своё хозяйство.' },
+  { id: 'life', title: 'Быт', text: 'Рутину берёт техника, в мелочах — компромиссы.' },
 ];
 ---
 
@@ -115,6 +116,21 @@ const topics = [
     </ul>
     <p class="note">В идеале — чтобы рядом была речка. Тогда вообще супер.</p>
   </dialog>
+
+  <dialog id="topic-life" class="sheet" aria-labelledby="topic-life-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-life-title">Быт</h2>
+    <dl class="facts">
+      <dt>Посуда</dt>
+      <dd>Моет посудомоечная машинка. Есть небольшие и достаточно дешёвые варианты.</dd>
+      <dt>Полы</dt>
+      <dd>Пылесосит и моет робот-пылесос.</dd>
+      <dt>Готовка</dt>
+      <dd>Не принципиальна: я сам неплохо готовлю.</dd>
+      <dt>Мелочи</dt>
+      <dd>По мелким вопросам можно находить компромиссы.</dd>
+    </dl>
+  </dialog>
 </Base>
 
 <script>
@@ -181,7 +197,7 @@ const topics = [
   }
   .topics {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     margin-top: 48px;
   }
@@ -288,6 +304,9 @@ const topics = [
     background: color-mix(in srgb, var(--text) 15%, transparent);
   }
   @media (max-width: 640px) {
+    .topics {
+      grid-template-columns: 1fr;
+    }
     .sheet {
       padding: 24px 20px 20px;
     }
