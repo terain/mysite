@@ -36,11 +36,14 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
           <span class="years">{years} {plural(years, 'год', 'года', 'лет')}</span>{' '}
           <span class="days">и {fmt(days)} {plural(days, 'день', 'дня', 'дней')}</span>
         </dd>
+        <dt>Где сейчас</dt>
+        <dd>Временно в Польше</dd>
         <dt>Язык</dt>
         <dd>Русскоязычный</dd>
         <dt>Образование</dt>
-        <dd>Бакалавр, математико-информационная направленность</dd>
+        <dd>Бакалавр: математика-информатика</dd>
       </dl>
+      <blockquote>Время ограничено: тратишь его на одно — не тратишь на другое. Поэтому выбираю приоритеты.</blockquote>
     </div>
   </section>
 </Base>
@@ -94,6 +97,13 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
   }
   dd {
     margin: 0;
+  }
+  blockquote {
+    margin: 20px 0 0;
+    padding-left: 14px;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+    font-style: italic;
   }
   @media (max-width: 640px) {
     .me {
