@@ -26,7 +26,10 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
 
 // Карточки «подробнее» под визиткой: по клику текст открывается поверх страницы (<dialog>).
 // Новая карточка — строка здесь и <dialog id="topic-<id>"> с текстом ниже в разметке.
-const topics = [{ id: 'finance', title: 'Финансы', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' }];
+const topics = [
+  { id: 'about', title: 'О себе', text: 'Рост, вес, привычки, характер.' },
+  { id: 'finance', title: 'Финансы', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' },
+];
 ---
 
 <Base title="Максим Строков" description="Максим Строков — визитка.">
@@ -63,6 +66,23 @@ const topics = [{ id: 'finance', title: 'Финансы', text: 'Раздель�
       ))
     }
   </nav>
+
+  <dialog id="topic-about" class="sheet" aria-labelledby="topic-about-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-about-title">О себе</h2>
+    <dl class="facts">
+      <dt>Рост</dt>
+      <dd>≈178 см</dd>
+      <dt>Вес</dt>
+      <dd>≈76 кг</dd>
+      <dt>Привычки</dt>
+      <dd>Не курю, не пью</dd>
+      <dt>Характер</dt>
+      <dd>Сова, интроверт</dd>
+      <dt>Общение</dt>
+      <dd>Говорю коротко и по делу</dd>
+    </dl>
+  </dialog>
 
   <dialog id="topic-finance" class="sheet" aria-labelledby="topic-finance-title">
     <button type="button" class="close" aria-label="Закрыть">×</button>
@@ -151,7 +171,9 @@ const topics = [{ id: 'finance', title: 'Финансы', text: 'Раздель�
     margin-top: 48px;
   }
   .topic {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     width: 100%;
     padding: 18px 22px;
     border: 1px solid var(--border);
@@ -224,6 +246,9 @@ const topics = [{ id: 'finance', title: 'Финансы', text: 'Раздель�
     margin: 4px 0;
   }
   .sheet p {
+    margin: 0;
+  }
+  .sheet .facts {
     margin: 0;
   }
   .close {
