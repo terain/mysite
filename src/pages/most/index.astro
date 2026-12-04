@@ -1,36 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { env } from '../../server/env';
-import { ADMIN_COOKIE, ADMIN_COOKIE_OPTIONS, checkPassword, isAdmin } from '../../server/admin';
 import { isBox, listBox, MAX_SIZE, removeFile, saveUpload, type BridgeFile } from '../../server/bridge';
 
 export const prerender = false;
 
-// «Мост»: Максим загружает картинки для Claude и смотрит то, что Claude сгенерировал.
+// «Мост» (без пароля, адрес не в поиске): Максим загружает картинки для Claude и смотрит то, что Claude сгенерировал.
 // Claude забирает /in и выкладывает в /out по ssh (папка <DATA_DIR>/bridge на сервере).
 
 const self = '/most';
-let error: string | null = null;
 let notice: string | null = null;
-const authed = await isAdmin(env, Astro.cookies.get(ADMIN_COOKIE)?.value);
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action'));
 
-  if (action === 'login') {
-    const token = await checkPassword(env, String(form.get('password') ?? ''));
-    if (token) {
-      Astro.cookies.set(ADMIN_COOKIE, token, { ...ADMIN_COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 365 });
-      return Astro.redirect(self, 303);
-    }
-    error = env.ADMIN_PASSWORD ? 'Неверный пароль.' : 'Пароль ADMIN_PASSWORD на сервере не задан.';
-  } else if (!authed) {
-    return new Response('Forbidden', { status: 403 });
-  } else if (action === 'logout') {
-    Astro.cookies.delete(ADMIN_COOKIE, { path: ADMIN_COOKIE_OPTIONS.path });
-    return Astro.redirect(self, 303);
-  } else if (action === 'upload') {
+  if (action === 'upload') {
     const files = form.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
     let ok = 0;
     for (const f of files) if (await saveUpload(f)) ok++;
@@ -48,8 +32,8 @@ if (up !== null) {
   notice = up === of ? `Загружено: ${up}` : `Загружено ${up} из ${of}. Остальные — не картинки или больше ${MAX_SIZE / 1024 / 1024} МБ.`;
 }
 
-const out: BridgeFile[] = authed ? await listBox('out') : [];
-const inbox: BridgeFile[] = authed ? await listBox('in') : [];
+const out: BridgeFile[] = await listBox('out');
+const inbox: BridgeFile[] = await listBox('in');
 
 const fmtSize = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} МБ` : `${Math.ceil(b / 1024)} КБ`);
 const fmtTime = (t: number) =>
@@ -63,72 +47,54 @@ const groups = [
 <Base section={{ href: self, label: 'Мост' }} title="Мост">
   <meta slot="head" name="robots" content="noindex, nofollow" />
 
-  {
-    !authed ? (
-      <form method="post" class="login">
-        <h1>Мост</h1>
-        <input type="hidden" name="action" value="login" />
-        <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" required autofocus />
-        <button>Войти</button>
-        {error && <p class="error">{error}</p>}
-      </form>
-    ) : (
-      <>
-        <form method="post" enctype="multipart/form-data" class="upload">
-          <input type="hidden" name="action" value="upload" />
-          <label class="pick">
-            <input type="file" name="files" accept="image/*" multiple required />
-            <span>Выбрать картинки</span>
-          </label>
-          <button>Загрузить для Claude</button>
-          {notice && <p class="notice">{notice}</p>}
-        </form>
+  <form method="post" enctype="multipart/form-data" class="upload">
+    <input type="hidden" name="action" value="upload" />
+    <label class="pick">
+      <input type="file" name="files" accept="image/*" multiple required />
+      <span>Выбрать картинки</span>
+    </label>
+    <button>Загрузить для Claude</button>
+    {notice && <p class="notice">{notice}</p>}
+  </form>
 
-        {groups.map((g) => (
-          <section>
-            <h2>
-              {g.title} <span class="count">{g.files.length}</span>
-            </h2>
-            {g.files.length === 0 ? (
-              <p class="empty">{g.empty}</p>
-            ) : (
-              <div class="grid">
-                {g.files.map((f) => (
-                  <figure>
-                    <a href={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} target="_blank">
-                      <img src={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} alt={f.name} loading="lazy" />
-                    </a>
-                    <figcaption>
-                      <span class="name" title={f.name}>{f.name}</span>
-                      <span class="meta">
-                        {fmtTime(f.time)} · {fmtSize(f.size)}
-                      </span>
-                      <span class="actions">
-                        <a href={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} download={f.name}>
-                          Скачать
-                        </a>
-                        <form method="post" onsubmit="return confirm('Удалить файл?')">
-                          <input type="hidden" name="action" value="delete" />
-                          <input type="hidden" name="box" value={g.box} />
-                          <input type="hidden" name="name" value={f.name} />
-                          <button class="link">Удалить</button>
-                        </form>
-                      </span>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
+  {groups.map((g) => (
+    <section>
+      <h2>
+        {g.title} <span class="count">{g.files.length}</span>
+      </h2>
+      {g.files.length === 0 ? (
+        <p class="empty">{g.empty}</p>
+      ) : (
+        <div class="grid">
+          {g.files.map((f) => (
+            <figure>
+              <a href={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} target="_blank">
+                <img src={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} alt={f.name} loading="lazy" />
+              </a>
+              <figcaption>
+                <span class="name" title={f.name}>{f.name}</span>
+                <span class="meta">
+                  {fmtTime(f.time)} · {fmtSize(f.size)}
+                </span>
+                <span class="actions">
+                  <a href={`${self}/file/${g.box}/${encodeURIComponent(f.name)}`} download={f.name}>
+                    Скачать
+                  </a>
+                  <form method="post" onsubmit="return confirm('Удалить файл?')">
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="box" value={g.box} />
+                    <input type="hidden" name="name" value={f.name} />
+                    <button class="link">Удалить</button>
+                  </form>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </section>
+  ))}
 
-        <form method="post" class="logout">
-          <input type="hidden" name="action" value="logout" />
-          <button class="link">Выйти</button>
-        </form>
-      </>
-    )
-  }
 </Base>
 
 <script>
@@ -141,23 +107,6 @@ const groups = [
 </script>
 
 <style>
-  .login {
-    max-width: 320px;
-    margin: 12vh auto 0;
-    display: grid;
-    gap: 12px;
-  }
-  .login h1 {
-    margin: 0 0 8px;
-  }
-  input[type='password'] {
-    font: inherit;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid #8884;
-    background: transparent;
-    color: inherit;
-  }
   button {
     font: inherit;
     padding: 10px 16px;
@@ -172,9 +121,6 @@ const groups = [
     padding: 0;
     color: #e5484d;
     font-size: 0.85em;
-  }
-  .error {
-    color: #e5484d;
   }
   .notice {
     width: 100%;
@@ -256,8 +202,5 @@ const groups = [
   }
   .actions form {
     margin: 0;
-  }
-  .logout {
-    text-align: right;
   }
 </style>

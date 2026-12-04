@@ -16,6 +16,8 @@ export const TYPES: Record<string, string> = {
   avif: 'image/avif',
 };
 export const MAX_SIZE = 50 * 1024 * 1024;
+// Страница без пароля: храним только последние загрузки, чтобы чужие файлы не забили диск.
+export const KEEP_IN = 100;
 
 export function boxDir(box: Box): string {
   return join(env.DATA_DIR, 'bridge', box);
@@ -68,6 +70,7 @@ export async function saveUpload(file: File): Promise<string | null> {
   const name = `${stamp}_${base}.${ext}`;
   await mkdir(boxDir('in'), { recursive: true });
   await writeFile(join(boxDir('in'), name), new Uint8Array(await file.arrayBuffer()));
+  for (const old of (await listBox('in')).slice(KEEP_IN)) await removeFile('in', old.name);
   return name;
 }
 
