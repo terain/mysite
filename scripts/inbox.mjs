@@ -6,7 +6,9 @@ import { join, resolve } from 'node:path';
 
 const all = process.argv.includes('--all');
 const db = new DatabaseSync(join(resolve(process.env.DATA_DIR || './data'), 'site.db'));
-const rows = db.prepare(`SELECT * FROM applications ${all ? '' : "WHERE status = 'new'"} ORDER BY id`).all();
+// Таблица появляется, когда сайт впервые откроет базу (при первой заявке).
+const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'applications'").get();
+const rows = exists ? db.prepare(`SELECT * FROM applications ${all ? '' : "WHERE status = 'new'"} ORDER BY id`).all() : [];
 if (!rows.length) console.log(all ? 'Заявок нет.' : 'Новых заявок нет.');
 const L = {
   marital: 'Семейное положение', location: 'Место проживания', education: 'Образование', language: 'Язык',
