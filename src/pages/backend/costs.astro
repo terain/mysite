@@ -1,98 +1,338 @@
 ---
 import Base from '../../layouts/Base.astro';
-// Категория «Расходы» раздела «Бэкенд»: регулярные платежи за сайт.
-// Новый платёж — строка в списке. Валюты не пересчитываем: итог по каждой валюте отдельно.
+// Категория «Расходы» раздела «Бэкенд»: месячный бюджет в виде «стакана».
+// Стакан = условный базовый доход (BASE); всё, что выше, — неучтённая премия.
+// Категории заполняют стакан снизу вверх в порядке списка. Суммы — в злотых;
+// переключатель показывает их в евро по усреднённому курсу RATE злотых за 1 евро.
 
-interface Cost {
+const BASE = 4000;
+const RATE = 4;
+
+interface Item {
   what: string;
-  vendor: string;
-  period: 'month' | 'year';
   amount: number;
-  currency: 'EUR' | 'USD';
-  note?: string;
 }
-const costs: Cost[] = [
-  { what: 'Аренда сервера', vendor: 'Hetzner, CX23', period: 'month', amount: 7, currency: 'EUR' },
-  { what: 'Домен strokov.me', vendor: 'Cloudflare', period: 'year', amount: 17, currency: 'USD', note: 'оплачен до 21 октября 2027' },
+interface Category {
+  id: string;
+  title: string;
+  color: string;
+  items: Item[];
+}
+const categories: Category[] = [
+  { id: 'housing', title: 'Жильё', color: '#9a9a96', items: [{ what: 'Жильё', amount: 1400 }] },
+  {
+    id: 'services',
+    title: 'Сервисы',
+    color: '#e8894a',
+    items: [
+      { what: 'Транспорт', amount: 150 },
+      { what: 'Claude', amount: 90 },
+      { what: 'Домашний интернет', amount: 80 },
+      { what: 'Связь', amount: 40 },
+      { what: 'Сервер (Hetzner)', amount: 18 },
+      { what: 'Boosty', amount: 16 },
+    ],
+  },
 ];
 
-const SYMBOL = { EUR: '€', USD: '$' } as const;
-const money = (n: number, c: Cost['currency']) =>
-  `${SYMBOL[c]}${n.toLocaleString('ru-RU', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-const PERIOD = { month: 'в месяц', year: 'в год' } as const;
-
-const currencies = [...new Set(costs.map((c) => c.currency))];
-const totals = currencies.map((cur) => {
-  const list = costs.filter((c) => c.currency === cur);
-  const perYear = list.reduce((s, c) => s + (c.period === 'month' ? c.amount * 12 : c.amount), 0);
-  return { cur, perMonth: perYear / 12, perYear };
+const sum = (items: Item[]) => items.reduce((s, i) => s + i.amount, 0);
+let acc = 0;
+const layers = categories.map((c) => {
+  const total = sum(c.items);
+  const from = acc;
+  acc += total;
+  return { ...c, total, from, to: acc };
 });
+const spent = acc;
+const free = BASE - spent;
+const pct = (n: number) => `${(n / BASE) * 100}%`;
+// Отметки слева: граница каждой категории и верх стакана.
+const ticks = [...layers.map((l) => l.to), BASE];
 ---
 
 <Base section={{ href: '/backend', label: 'Backend' }} title="Расходы — Backend">
   <meta slot="head" name="robots" content="noindex" />
-  <h1>Расходы</h1>
-  <p class="muted">Регулярные платежи за работу сайта.</p>
+  <div class="head">
+    <h1>Расходы</h1>
+    <div class="switch" role="group" aria-label="Валюта">
+      <button type="button" data-cur="pln" aria-pressed="true">zł</button>
+      <button type="button" data-cur="eur" aria-pressed="false">€</button>
+    </div>
+  </div>
+  <p class="muted">
+    В месяц, от условного базового дохода <span data-pln={BASE}>{BASE} zł</span>. Курс для евро усреднённый:{' '}
+    {RATE} zł = 1 €.
+  </p>
 
-  <div class="costs">
-    {
-      costs.map((c) => (
-        <div class="cost">
-          <div>
-            <h2>{c.what}</h2>
-            <p class="muted">
-              {c.vendor}
-              {c.note && <> · {c.note}</>}
-            </p>
-          </div>
-          <div class="price">
-            <strong>{money(c.amount, c.currency)}</strong>
-            <span class="muted">{PERIOD[c.period]}</span>
-          </div>
+  <figure class="glass-wrap" aria-label="Распределение базового дохода по категориям">
+    <div class="bonus">выше — премия, не учитывается</div>
+    <div class="glass-row">
+      <div class="ticks">
+        {
+          ticks.map((t) => (
+            <span class="tick" style={`bottom: ${pct(t)}`}>
+              <span data-pln={t}>{t}</span>
+            </span>
+          ))
+        }
+      </div>
+      <div class="glass">
+        {
+          layers.map((l) => (
+            <div class="layer" style={`bottom: ${pct(l.from)}; height: ${pct(l.total)}; background: ${l.color}`}>
+              <span data-pln={l.total}>{l.total}</span>
+            </div>
+          ))
+        }
+        <div class="layer free" style={`bottom: ${pct(spent)}; height: ${pct(free)}`}>
+          <span><span data-pln={free}>{free}</span><small>свободно</small></span>
         </div>
+      </div>
+      <div class="names">
+        {
+          layers.map((l) => (
+            <span class="name" style={`bottom: calc(${pct(l.from)} + ${pct(l.total / 2)})`}>
+              <i style={`background: ${l.color}`} />
+              {l.title}
+            </span>
+          ))
+        }
+        <span class="name top" style="bottom: 100%">Базовый доход</span>
+      </div>
+    </div>
+  </figure>
+
+  <div class="cats">
+    {
+      layers.map((l) => (
+        <section class="cat" style={`--c: ${l.color}`}>
+          <h2>
+            <i />
+            {l.title}
+            <span data-pln={l.total}>{l.total}</span>
+          </h2>
+          <ul>
+            {l.items.map((i) => (
+              <li>
+                <span>{i.what}</span>
+                <span data-pln={i.amount}>{i.amount}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))
     }
+    <section class="cat total">
+      <h2>Итого расходы <span data-pln={spent}>{spent}</span></h2>
+      <ul>
+        <li>
+          <span>Доля базового дохода</span>
+          <span>{Math.round((spent / BASE) * 100)}%</span>
+        </li>
+        <li>
+          <span>Остаётся свободно</span>
+          <span data-pln={free}>{free}</span>
+        </li>
+      </ul>
+    </section>
   </div>
-
-  <h2 class="total-title">Итого</h2>
-  <table class="totals">
-    <thead>
-      <tr><th>Валюта</th><th>В месяц</th><th>В год</th></tr>
-    </thead>
-    <tbody>
-      {
-        totals.map((t) => (
-          <tr>
-            <td>{t.cur}</td>
-            <td>{money(t.perMonth, t.cur)}</td>
-            <td>{money(t.perYear, t.cur)}</td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
-  <p class="muted small">Годовые платежи в колонке «в месяц» поделены на 12. Валюты не пересчитаны по курсу.</p>
 </Base>
 
+<script define:vars={{ RATE }}>
+  // Переключатель валюты: суммы хранятся в злотых (data-pln), показываем в выбранной.
+  const fmt = (pln, cur) => {
+    const v = cur === 'eur' ? pln / RATE : pln;
+    const s = v.toLocaleString('ru-RU', { maximumFractionDigits: cur === 'eur' && v % 1 ? 1 : 0 });
+    return cur === 'eur' ? `${s} €` : `${s} zł`;
+  };
+  const show = (cur) => {
+    document.querySelectorAll('[data-pln]').forEach((el) => (el.textContent = fmt(Number(el.dataset.pln), cur)));
+    document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cur === cur)));
+    try { localStorage.setItem('costs-cur', cur); } catch {}
+  };
+  let saved = 'pln';
+  try { saved = localStorage.getItem('costs-cur') || 'pln'; } catch {}
+  show(saved);
+  document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => show(b.dataset.cur)));
+</script>
+
 <style>
-  .costs { display: grid; gap: 12px; }
-  .cost {
+  .head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 16px;
+  }
+  .head h1 {
+    margin: 0;
+  }
+  .switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .switch button {
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .switch button[aria-pressed='true'] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Стакан */
+  .glass-wrap {
+    margin: 36px 0 0;
+  }
+  .bonus {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+  .glass-row {
+    display: grid;
+    grid-template-columns: 1fr 180px 1fr;
+    height: 420px;
+  }
+  .ticks,
+  .names {
+    position: relative;
+  }
+  .tick {
+    position: absolute;
+    right: 10px;
+    transform: translateY(50%);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .tick::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    width: 7px;
+    border-top: 1px solid var(--muted);
+  }
+  .glass {
+    position: relative;
+    border: 3px solid var(--text);
+    border-top: none;
+    border-radius: 0 0 22px 22px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+  }
+  .layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid rgb(255 255 255 / 0.5);
+  }
+  .layer.free {
+    color: var(--muted);
+    font-weight: 600;
+    border-top: 1px dashed var(--border);
+  }
+  .layer.free > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+  }
+  .layer.free small {
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .name {
+    position: absolute;
+    left: 14px;
+    transform: translateY(50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .name i,
+  .cat h2 i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .name.top {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Расшифровка */
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-top: 48px;
+  }
+  .cat {
     border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 16px 22px;
+    padding: 16px 20px;
   }
-  .cost h2 { margin: 0 0 2px; font-size: 19px; }
-  .cost p { margin: 0; font-size: 15px; }
-  .price { text-align: right; white-space: nowrap; }
-  .price strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-  .price span { font-size: 14px; }
-  .total-title { margin: 32px 0 8px; font-size: 19px; }
-  .totals { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .totals th, .totals td { padding: 6px 24px 6px 0; text-align: left; border-bottom: 1px solid var(--border); }
-  .totals th { color: var(--muted); font-weight: 500; font-size: 15px; }
-  .small { font-size: 14px; margin-top: 12px; }
+  .cat h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+    font-size: 19px;
+  }
+  .cat h2 i {
+    background: var(--c);
+  }
+  .cat h2 span {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .cat ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cat li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .cat li span:last-child {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cat.total {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .glass-row {
+      grid-template-columns: 72px 130px 1fr;
+      height: 380px;
+    }
+  }
 </style>
