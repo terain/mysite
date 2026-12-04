@@ -29,6 +29,7 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
 const topics = [
   { id: 'about', title: 'О себе', text: 'Рост, вес, привычки, характер.' },
   { id: 'finance', title: 'Финансы', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' },
+  { id: 'plans', title: 'Планы на будущее', text: 'Казахстан, домик в селе, своё хозяйство.' },
 ];
 ---
 
@@ -99,6 +100,20 @@ const topics = [
     </ol>
     <h3>Почему так</h3>
     <p>Этот подход избавляет от многих конфликтов и ссор.</p>
+  </dialog>
+
+  <dialog id="topic-plans" class="sheet" aria-labelledby="topic-plans-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-plans-title">Планы на будущее</h2>
+    <p class="lead">Мечтаю заработать денег, переехать в Казахстан и жить там.</p>
+    <h3>Как это вижу</h3>
+    <ul>
+      <li>Купить домик в селе.</li>
+      <li>Завести хозяйство.</li>
+      <li>Построить теплицы.</li>
+      <li>Может, сделать пруд.</li>
+    </ul>
+    <p class="note">В идеале — чтобы рядом была речка. Тогда вообще супер.</p>
   </dialog>
 </Base>
 
@@ -238,9 +253,13 @@ const topics = [
     margin: 0;
     font-size: 18px;
   }
-  .sheet ol {
+  .sheet ol,
+  .sheet ul {
     margin: 0;
     padding-left: 22px;
+  }
+  .sheet .note {
+    margin-top: 16px;
   }
   .sheet li {
     margin: 4px 0;
