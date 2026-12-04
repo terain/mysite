@@ -18,7 +18,7 @@ for d, _, fs in os.walk(root):
             if p not in redir: pages.add(p)
         elif f.endswith('.html'):
             pages.add(rel[:-5])
-dynamic = ('/api/', '/media/')
+dynamic = ('/api/', '/media/', '/most')  # серверные страницы, в dist их нет
 bad = defaultdict(set); total = 0
 for d, _, fs in os.walk(root):
     for f in fs:

@@ -24,6 +24,7 @@ const LABELS: Record<string, string> = {
   '/api/backup': 'Бэкап базы (только с сервера)',
   '/media': 'Файлы',
   '/media/…': 'Картинки из pCloud',
+  '/most': 'Мост (обмен картинками с Claude, по паролю)',
 };
 
 type Mod = { getStaticPaths?: () => Promise<Paths> | Paths };
