@@ -17,5 +17,6 @@ export const env: Env = {
   BACKUP_KEEP_DAYS: e.BACKUP_KEEP_DAYS || '30',
   PCLOUD_TOKEN: e.PCLOUD_TOKEN || '',
   BACKUP_TOKEN: e.BACKUP_TOKEN || '',
+  ADMIN_PASSWORD: e.ADMIN_PASSWORD || '',
   DATA_DIR,
 };
