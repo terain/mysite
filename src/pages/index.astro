@@ -37,6 +37,16 @@ const topics = [
 
 <Base title="Максим Строков" description="Максим Строков — визитка.">
   <meta slot="head" name="robots" content="noindex" />
+  <!-- Превью ссылки в мессенджерах: мини-визитка (public/og.jpg, см. scripts/vizitka/) -->
+  <meta slot="head" property="og:type" content="website" />
+  <meta slot="head" property="og:url" content="https://strokov.me/" />
+  <meta slot="head" property="og:title" content="Максим Строков" />
+  <meta slot="head" property="og:description" content="Визитка: обо мне, отношения, планы на будущее." />
+  <meta slot="head" property="og:image" content="https://strokov.me/og.jpg" />
+  <meta slot="head" property="og:image:width" content="1200" />
+  <meta slot="head" property="og:image:height" content="630" />
+  <meta slot="head" property="og:image:alt" content="Визитка: фото, Максим Строков, 22 года, strokov.me, QR-код" />
+  <meta slot="head" name="twitter:card" content="summary_large_image" />
   <section class="me">
     <img src="/me.webp" alt="Максим Строков" width="640" height="640" />
     <div>

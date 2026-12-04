@@ -4,3 +4,5 @@ dist/
 .env
 .DS_Store
 data/
+scripts/vizitka/*.pdf
+scripts/vizitka/*.png

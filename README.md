@@ -18,6 +18,15 @@
 | `/backend/device` | Устройство: схема работы сайта и сервера (`/server` перенаправляет сюда) | `src/pages/backend/device.astro` |
 | `/uluchshayzer` | «Улучшайзер Pro»: розыгрыш под видом улучшения фото, пиксели собираются в портрет (картинка-цель зашита в страницу) | `src/pages/uluchshayzer.astro` |
 
+Визитка под печать и превью ссылки (`public/og.jpg`) — `scripts/vizitka/make.py` (reportlab, шрифт Noto Sans).
+Возраст на них статичный: после 18 января перегенерировать:
+
+```sh
+python3 scripts/vizitka/make.py   # vizitka.pdf (90×50 мм) и vizitka-a4.pdf рядом со скриптом
+magick -density 1000 scripts/vizitka/vizitka.pdf -background white -flatten -resize 1110x600 \
+  -gravity center -extent 1200x630 -quality 92 public/og.jpg
+```
+
 ## Локально
 
 ```sh
