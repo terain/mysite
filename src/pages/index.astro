@@ -32,6 +32,7 @@ const topics = [
   { id: 'finance', title: 'Отношение к деньгам', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' },
   { id: 'plans', title: 'Планы на будущее', text: 'Казахстан, домик в селе, своё хозяйство.' },
   { id: 'life', title: 'Быт', text: 'Рутину берёт техника, в мелочах — компромиссы.' },
+  { id: 'meet', title: 'Познакомиться', text: 'Оставьте заявку: те же пункты, что и у меня.' },
 ];
 ---
 
@@ -155,6 +156,53 @@ const topics = [
       <dd>По мелким вопросам можно находить компромиссы.</dd>
     </dl>
   </dialog>
+
+  <dialog id="topic-meet" class="sheet" aria-labelledby="topic-meet-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-meet-title">Познакомиться</h2>
+    <form class="apply" method="post" action="/api/apply" novalidate>
+      <p class="lead">Расскажите о себе по тем же пунктам, что и я. Поля со * обязательны.</p>
+      <div class="grid">
+        <label>Имя*<input name="name" required maxlength="60" autocomplete="given-name" /></label>
+        <label>Возраст*<input name="age" required type="number" min="18" max="99" inputmode="numeric" /></label>
+        <label
+          >Семейное положение*
+          <select name="marital" required>
+            <option value="">—</option>
+            <option>Не замужем</option>
+            <option>Разведена</option>
+            <option>Другое</option>
+          </select>
+        </label>
+        <label>Место проживания*<input name="location" required maxlength="200" placeholder="Город, страна" /></label>
+        <label>Образование<input name="education" maxlength="200" /></label>
+        <label>Язык<input name="language" maxlength="200" /></label>
+        <label>Рост, см<input name="height" type="number" min="120" max="230" inputmode="numeric" /></label>
+        <label>Привычки<input name="habits" maxlength="200" placeholder="Курение, алкоголь" /></label>
+        <label>Характер<input name="character" maxlength="200" /></label>
+        <label>Общение<input name="communication" maxlength="200" /></label>
+      </div>
+      <label class="wide"
+        >Как связаться*<input
+          name="contact"
+          required
+          maxlength="120"
+          placeholder="Telegram, Instagram или телефон"
+        /></label
+      >
+      <label class="wide"
+        >Что откликнулось в визитке или вызвало вопросы<textarea name="message" rows="3" maxlength="1000"></textarea></label
+      >
+      <label class="trap" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <p class="consent">Данные нужны только чтобы связаться с вами и удаляются по первой просьбе.</p>
+      <p class="status" role="status"></p>
+      <button type="submit" class="send">Отправить</button>
+    </form>
+    <div class="done" hidden>
+      <p class="lead">Заявка отправлена. Спасибо!</p>
+      <p>Я прочитаю её и напишу вам по указанному контакту.</p>
+    </div>
+  </dialog>
 </Base>
 
 <script>
@@ -167,6 +215,33 @@ const topics = [
     // Клик по самому <dialog> (не по содержимому) — это клик по затемнённому фону.
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
+    });
+  }
+
+  // Форма «Познакомиться»: отправка без перезагрузки, ошибки — под формой.
+  const form = document.querySelector<HTMLFormElement>('form.apply');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const send = form.querySelector<HTMLButtonElement>('.send')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      send.disabled = true;
+      status.textContent = 'Отправляю…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          form.hidden = true;
+          form.parentElement!.querySelector<HTMLElement>('.done')!.hidden = false;
+        } else {
+          status.textContent = data.error || 'Не получилось отправить. Попробуйте ещё раз.';
+        }
+      } catch {
+        status.textContent = 'Нет связи с сайтом. Попробуйте ещё раз.';
+      } finally {
+        send.disabled = false;
+      }
     });
   }
 
@@ -244,6 +319,14 @@ const topics = [
   .topic:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+  /* «Познакомиться» — действие, а не информация: выделяем. */
+  .topic[data-open='topic-meet'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .topic[data-open='topic-meet'] h2 {
+    color: var(--accent);
+  }
   .topic:hover {
     border-color: var(--accent);
     transform: translateY(-2px);
@@ -314,6 +397,79 @@ const topics = [
   .sheet .facts {
     margin: 0;
   }
+  .apply .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    margin-top: 16px;
+  }
+  .apply label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .apply .wide {
+    margin-top: 12px;
+  }
+  .apply input,
+  .apply select,
+  .apply textarea {
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    width: 100%;
+  }
+  .apply input:focus,
+  .apply select:focus,
+  .apply textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .apply textarea {
+    resize: vertical;
+  }
+  .apply .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .apply .consent {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .apply .status {
+    min-height: 1.4em;
+    margin-top: 6px;
+    font-size: 14px;
+    color: #c0392b;
+  }
+  .apply .send {
+    margin-top: 4px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .apply .send:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .done .lead {
+    margin-top: 8px;
+  }
   .close {
     position: absolute;
     top: 14px;
@@ -337,6 +493,9 @@ const topics = [
     }
     .sheet {
       padding: 24px 20px 20px;
+    }
+    .apply .grid {
+      grid-template-columns: 1fr;
     }
     .me {
       flex-direction: column;

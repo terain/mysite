@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | `/` | Визитка: фото (`public/me.webp`), возраст считается от даты рождения | `src/pages/index.astro` |
 | `/media/*` | Файлы из pCloud `<PCLOUD_ROOT>/media/` с кэшем на диске | `src/pages/media/[...path].ts` |
+| `/api/apply` | Приём заявок из формы «Познакомиться» (таблица `applications`; Telegram, если заданы `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`). Посмотреть: `scripts/inbox.mjs` | `src/pages/api/apply.ts` |
 | `/api/backup` | Бэкап базы в pCloud (только с сервера, токен `BACKUP_TOKEN`) | `src/pages/api/backup.ts` |
 | `/yt_project` | yt_project: карточки ниш YouTube-канала | список `src/yt_project/niches.ts`, картинки `public/yt_project/` |
 | `/yt_project/<slug>` | Визитка ниши (картинка) | `src/pages/yt_project/[slug].astro` |
