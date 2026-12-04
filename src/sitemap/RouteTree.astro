@@ -1,0 +1,124 @@
+---
+// Узел дерева ссылок (рекурсивно). Глубокие ветки с детьми свёрнуты в <details>.
+import { countPages, type RouteNode } from './routes';
+
+interface Props {
+  node: RouteNode;
+  depth?: number;
+}
+const { node, depth = 0 } = Astro.props;
+const fold = depth >= 2 && node.children.length > 0;
+const inner = countPages(node);
+---
+
+<li class:list={{ service: node.service }}>
+  <div class="rt-row">
+    {node.page && !node.service ? <a href={node.path}>{node.path}</a> : <code>{node.path}</code>}
+    {node.label && <span class="rt-label">{node.label}</span>}
+    {!node.page && !node.service && <span class="rt-label rt-muted">без своей страницы</span>}
+  </div>
+  {
+    node.redirects.length > 0 && (
+      <div class="rt-redirects">
+        {node.redirects.map((r) => (
+          <span>
+            ← <code>{r}</code>
+          </span>
+        ))}
+      </div>
+    )
+  }
+  {
+    node.children.length > 0 &&
+      (fold ? (
+        <details>
+          <summary>{inner} стр.</summary>
+          <ul>
+            {node.children.map((c) => (
+              <Astro.self node={c} depth={depth + 1} />
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <ul>
+          {node.children.map((c) => (
+            <Astro.self node={c} depth={depth + 1} />
+          ))}
+        </ul>
+      ))
+  }
+</li>
+
+<style>
+  li {
+    position: relative;
+    margin: 0;
+    padding: 4px 0 4px 22px;
+    list-style: none;
+  }
+  /* Ветки: вертикальная линия от родителя и горизонтальная к узлу. */
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 1.5px solid var(--border);
+  }
+  li:last-child::before {
+    bottom: auto;
+    height: 18px;
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 18px;
+    width: 16px;
+    border-top: 1.5px solid var(--border);
+  }
+  ul {
+    margin: 0;
+    padding: 0 0 0 10px;
+  }
+  .rt-row {
+    display: flex;
+    justify-content: flex-start;
+    text-align: left;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .rt-row a,
+  .rt-row code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+  .rt-label {
+    font-size: 14px;
+  }
+  .rt-muted,
+  .service .rt-label {
+    color: var(--muted);
+  }
+  .service > .rt-row code {
+    color: var(--muted);
+  }
+  .rt-redirects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 2px 0 0 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rt-redirects code {
+    font-size: 13px;
+  }
+  details summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 2px 0 0 2px;
+  }
+</style>

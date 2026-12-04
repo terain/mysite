@@ -14,9 +14,9 @@
 | `/api/backup` | Бэкап базы в pCloud (только с сервера, токен `BACKUP_TOKEN`) | `src/pages/api/backup.ts` |
 | `/yt_project` | yt_project: карточки ниш YouTube-канала | список `src/yt_project/niches.ts`, картинки `public/yt_project/` |
 | `/yt_project/<slug>` | Визитка ниши (картинка) | `src/pages/yt_project/[slug].astro` |
-| `/backend` | Бэкенд: карточки-категории | `src/pages/backend/index.astro` (список `categories`) |
+| `/backend` | Бэкенд: карточки-категории (`/server` перенаправляет сюда) | `src/pages/backend/index.astro` (список `categories`) |
 | `/backend/costs` | Расходы: сервер, домен, итоги | `src/pages/backend/costs.astro` (список `costs`) |
-| `/backend/device` | Устройство: схема работы сайта и сервера (`/server` перенаправляет сюда) | `src/pages/backend/device.astro` |
+| `/backend/device` | Устройство: схема работы сайта и сервера + карта всех ссылок (`src/sitemap/`); редиректы — `src/redirects.mjs` | `src/pages/backend/device.astro` |
 | `/uluchshayzer` | «Улучшайзер Pro»: розыгрыш под видом улучшения фото, пиксели собираются в портрет (картинка-цель зашита в страницу) | `src/pages/uluchshayzer.astro` |
 
 Визитка под печать и превью ссылки (`public/og.jpg`) — `scripts/vizitka/make.py` (reportlab, шрифт Noto Sans).

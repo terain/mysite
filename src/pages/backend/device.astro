@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import RouteTree from '../../sitemap/RouteTree.astro';
+import { routeTree, countPages } from '../../sitemap/routes';
 // Схема работы сайта на своём сервере. Категория «Устройство» раздела «Бэкенд».
 
 interface Box {
@@ -46,6 +48,8 @@ const arrows: Arrow[] = [
   { d: 'M560 404 V466', label: 'бэкап базы', lx: 554, ly: 455, anchor: 'end', tone: 'backup' },
   { d: 'M190 358 H226', label: 'SSH', lx: 208, ly: 350, anchor: 'middle', tone: 'deploy' },
 ];
+const tree = await routeTree();
+const total = countPages(tree) + 1;
 ---
 
 <Base section={{ href: '/backend', label: 'Backend' }} title="Как работает сайт">
@@ -143,6 +147,15 @@ const arrows: Arrow[] = [
     </tbody>
   </table>
 
+  <h2>Карта ссылок</h2>
+  <p class="muted">
+    Все адреса сайта ({total} стр.). Строится сама при сборке из файлов страниц. Под страницей — старые адреса, которые
+    на неё перенаправляют (←). Серым — служебные адреса, не для людей.
+  </p>
+  <ul class="route-tree">
+    <RouteTree node={tree} />
+  </ul>
+
   <h2>Если что-то не так</h2>
   <table>
     <tbody>
@@ -152,7 +165,7 @@ const arrows: Arrow[] = [
       <tr><td>Обновить прямо сейчас</td><td><code>~/mysite/bin/update</code></td></tr>
       <tr><td>Вернуть прошлую версию</td><td><code>ls ~/mysite/releases</code>, затем <code>ln -sfn ~/mysite/releases/&lt;версия&gt; ~/mysite/current && touch ~/mysite/.restart</code></td></tr>
       <tr><td>Бэкап прямо сейчас</td><td><code>sudo systemctl start mysite-backup</code></td></tr>
-      <tr><td>Сменить пароль админки или токен pCloud</td><td><code>~/mysite/bin/secrets</code></td></tr>
+      <tr><td>Сменить токен pCloud</td><td><code>~/mysite/bin/secrets</code></td></tr>
       <tr><td>Убрать сайт с сервера целиком</td><td><code>sudo ~/mysite/bin/uninstall && rm -rf ~/mysite</code></td></tr>
       <tr><td>Восстановить базу из pCloud</td><td><code>~/mysite/bin/import</code></td></tr>
     </tbody>
@@ -160,6 +173,9 @@ const arrows: Arrow[] = [
 </Base>
 
 <style>
+  .route-tree { margin: 8px 0 0; padding: 0; }
+  .route-tree > :global(li::before), .route-tree > :global(li::after) { display: none; }
+  .route-tree > :global(li) { padding-left: 0; }
   .scheme {
     --box: #ffffff;
     --box-in: #eef3ff;
