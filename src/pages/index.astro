@@ -23,6 +23,10 @@ function age(born: Date, now: Date) {
 }
 const { years, days } = age(new Date(BORN), new Date());
 const fmt = (n: number) => n.toLocaleString('ru-RU');
+
+// Карточки «подробнее» под визиткой: по клику текст открывается поверх страницы (<dialog>).
+// Новая карточка — строка здесь и <dialog id="topic-<id>"> с текстом ниже в разметке.
+const topics = [{ id: 'finance', title: 'Финансы', text: 'Раздельный бюджет и общий счёт на обязательные расходы.' }];
 ---
 
 <Base title="Максим Строков" description="Максим Строков — визитка.">
@@ -48,9 +52,53 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
       </dl>
     </div>
   </section>
+
+  <nav class="topics" aria-label="Подробнее">
+    {
+      topics.map((t) => (
+        <button type="button" class="topic" data-open={`topic-${t.id}`} aria-haspopup="dialog">
+          <h2>{t.title}</h2>
+          <p>{t.text}</p>
+        </button>
+      ))
+    }
+  </nav>
+
+  <dialog id="topic-finance" class="sheet" aria-labelledby="topic-finance-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="topic-finance-title">Финансы</h2>
+    <p class="lead">
+      К деньгам отношусь очень щепетильно. В совместной жизни считаю правильным и безальтернативным раздельный бюджет с
+      общим счётом на обязательные расходы.
+    </p>
+    <h3>Как это устроено</h3>
+    <ol>
+      <li>Есть общий счёт на обязательные расходы: жильё, еда.</li>
+      <li>С каждой зарплаты оба откладывают на него одинаковый процент.</li>
+      <li>Остальное каждый оставляет себе и тратит на своё усмотрение.</li>
+    </ol>
+    <div class="example">
+      <strong>Пример.</strong> Договорились откладывать по 40%. Один получает 3000, другой 2000: на общий счёт уходит 1200
+      и 800, у каждого остаётся 1800 и 1200 на свои нужды. Процент одинаковый, суммы — пропорционально доходу.
+    </div>
+    <h3>Почему так</h3>
+    <p>Этот подход избавляет от многих конфликтов и ссор.</p>
+  </dialog>
 </Base>
 
 <script>
+  // Карточки: открыть текст поверх страницы; закрыть — крестик, клик мимо карточки или Esc.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
+    const dlg = document.getElementById(btn.dataset.open!) as HTMLDialogElement | null;
+    if (!dlg) continue;
+    btn.addEventListener('click', () => dlg.showModal());
+    dlg.querySelector('.close')?.addEventListener('click', () => dlg.close());
+    // Клик по самому <dialog> (не по содержимому) — это клик по затемнённому фону.
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  }
+
   // Пересчитать по дате посетителя: статическая страница собрана в день деплоя.
   const el = document.getElementById('age');
   if (el?.dataset.born) {
@@ -100,7 +148,116 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
   dd {
     margin: 0;
   }
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+  }
+  .topic {
+    display: block;
+    width: 100%;
+    padding: 18px 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .topic:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .topic h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+  }
+  .topic p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .sheet {
+    width: min(640px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 28px 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .sheet[open] {
+    animation: pop 0.18s ease-out;
+  }
+  .sheet[open]::backdrop {
+    animation: fade 0.18s ease-out;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  .sheet h2 {
+    margin: 0 40px 12px 0;
+    font-size: 26px;
+  }
+  .sheet h3 {
+    margin: 24px 0 6px;
+    font-size: 18px;
+  }
+  .sheet .lead {
+    margin: 0;
+    font-size: 18px;
+  }
+  .sheet ol {
+    margin: 0;
+    padding-left: 22px;
+  }
+  .sheet li {
+    margin: 4px 0;
+  }
+  .sheet p {
+    margin: 0;
+  }
+  .example {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    font-size: 15px;
+  }
+  .close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .close:hover {
+    background: color-mix(in srgb, var(--text) 15%, transparent);
+  }
   @media (max-width: 640px) {
+    .sheet {
+      padding: 24px 20px 20px;
+    }
     .me {
       flex-direction: column;
       align-items: flex-start;
