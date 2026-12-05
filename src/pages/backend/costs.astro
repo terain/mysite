@@ -17,6 +17,7 @@ interface Category {
   title: string;
   color: string;
   items: Item[];
+  note?: string;
 }
 const categories: Category[] = [
   { id: 'housing', title: 'Жильё', color: '#9a9a96', items: [{ what: 'Жильё', amount: 1400 }] },
@@ -32,6 +33,13 @@ const categories: Category[] = [
       { what: 'Сервер (Hetzner)', amount: 18 },
       { what: 'Boosty', amount: 16 },
     ],
+  },
+  {
+    id: 'food',
+    title: 'Еда',
+    color: '#5f9e6e',
+    items: [{ what: 'Еда (резерв)', amount: 800 }],
+    note: 'Самая непредсказуемая категория: от месяца к месяцу разнится, поэтому сумма — резерв.',
   },
 ];
 
@@ -119,6 +127,7 @@ const ticks = [...layers.map((l) => l.to), BASE];
               </li>
             ))}
           </ul>
+          {l.note && <p class="note">{l.note}</p>}
         </section>
       ))
     }
@@ -324,6 +333,11 @@ const ticks = [...layers.map((l) => l.to), BASE];
   .cat li span:last-child {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  .cat .note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
   }
   .cat.total {
     background: color-mix(in srgb, var(--accent) 6%, transparent);
