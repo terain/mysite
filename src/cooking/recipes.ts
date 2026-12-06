@@ -5,7 +5,9 @@ export interface Recipe {
   servings: number;
   ingredients: { name: string; amount: string }[];
   steps: string[];
-  photo: { alt: string; credit?: { name: string; url: string } };
+  photo: { alt: string };
+  /** Откуда рецепт: ссылка в самом низу плашки, чтобы свериться с подробным рецептом. */
+  source?: { name: string; url: string };
 }
 
 export const recipes: Recipe[] = [
@@ -30,6 +32,7 @@ export const recipes: Recipe[] = [
       'Разогреть сковороду с антипригарным покрытием, масло не нужно. Выливать тесто по 2–3 ст. л., огонь средний.',
       'Когда сверху появятся пузырьки (1,5–2 минуты), перевернуть и жарить ещё около минуты.',
     ],
-    photo: { alt: 'Стопка панкейков с сиропом и малиной', credit: { name: 'art-lunch.ru', url: 'https://art-lunch.ru/recipe/pankejki_foto/' } },
+    photo: { alt: 'Стопка панкейков с сиропом и малиной' },
+    source: { name: 'art-lunch.ru', url: 'https://art-lunch.ru/recipe/pankejki_foto/' },
   },
 ];

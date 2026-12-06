@@ -28,11 +28,6 @@ import { recipes } from '../../cooking/recipes';
           ×
         </button>
         <img class="photo" src={`/cooking/${r.slug}.webp`} alt={r.photo.alt} width="696" height="424" />
-        {r.photo.credit && (
-          <p class="credit">
-            Фото: <a href={r.photo.credit.url}>{r.photo.credit.name}</a>
-          </p>
-        )}
         <h2 id={`recipe-${r.slug}-title`}>{r.title}</h2>
         <h3>Ингредиенты на {r.servings} порций</h3>
         <dl class="ingredients">
@@ -49,6 +44,11 @@ import { recipes } from '../../cooking/recipes';
             <li>{s}</li>
           ))}
         </ol>
+        {r.source && (
+          <p class="source">
+            Подробный рецепт с фото: <a href={r.source.url}>{r.source.name}</a>
+          </p>
+        )}
       </dialog>
     ))
   }
@@ -144,13 +144,12 @@ import { recipes } from '../../cooking/recipes';
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
-  .credit {
-    margin: 6px 28px 0;
-    font-size: 12px;
+  .source {
+    margin: 20px 28px 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
     color: var(--muted);
-  }
-  .credit a {
-    color: inherit;
   }
   .sheet h2 {
     margin: 12px 28px 4px;
@@ -200,7 +199,7 @@ import { recipes } from '../../cooking/recipes';
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
   }
   @media (max-width: 640px) {
-    .credit,
+    .source,
     .sheet h2,
     .sheet h3,
     .ingredients,
