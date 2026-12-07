@@ -1,6 +1,7 @@
 // Кладовка на /backend/cooking: карточки-картинки по мини-группам. Нажатие делает карточку серой
 // с подписью «Отсутствует», такие продукты собираются в список «Купить».
-// Картинки — public/cooking/pantry/<id>.webp (фото упаковок из Open Food Facts, CC BY-SA; желе — ecsmedia.pl).
+// Картинки — public/cooking/pantry/<id>.webp (мука, сахар, яйца, молоко — фото от владельца сайта;
+// остальное — Open Food Facts, CC BY-SA; желе — ecsmedia.pl).
 export interface PantryItem {
   id: string;
   name: string; // для списка покупок и подсказки
@@ -12,8 +13,8 @@ export const pantry: { group: string; items: PantryItem[] }[] = [
     items: [
       { id: 'flour', name: 'Мука (спайка 10 шт.)' },
       { id: 'sugar', name: 'Сахар (спайка 10 шт.)' },
-      { id: 'milk', name: 'Молоко (упаковка 10 шт.)' },
-      { id: 'eggs', name: 'Яйца (20 шт.)' },
+      { id: 'milk', name: 'Молоко (упаковка 12 × 1 л)' },
+      { id: 'eggs', name: 'Яйца (30 шт.)' },
     ],
   },
   {
