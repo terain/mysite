@@ -3,10 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { recipes } from '../../cooking/recipes';
 import { pantry } from '../../cooking/pantry';
 // Категория «Кулинария» раздела «Бэкенд». Разделы-полосы со переключателем «глаз» (свернуть/развернуть):
-// «Кладовка» — чек-лист продуктов (src/cooking/pantry.ts) и список покупок; «Десерты» — карточки рецептов,
+// «Кладовка» — карточки-картинки продуктов (src/cooking/pantry.ts): нажатие = «отсутствует», из них список покупок; «Десерты» — карточки рецептов,
 // рецепт открывается поверх страницы (<dialog>), как карточки на главной.
 // Отметки кладовки и свёрнутые разделы хранятся в браузере (localStorage).
-const slug = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
 // Новый рецепт — запись в src/cooking/recipes.ts и фото public/cooking/<slug>.webp.
 ---
 
@@ -25,32 +24,33 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
       </button>
     </div>
     <div class="body" id="body-pantry">
-      <p class="hint">Отметьте, что есть дома. Остальное соберётся в список покупок внизу.</p>
-      <div class="pantry">
-        {
-          pantry.map((g) => (
-            <fieldset>
-              <legend>{g.group}</legend>
+      <p class="hint">Нажмите на продукт, которого нет дома, — он станет серым и попадёт в список покупок.</p>
+      {
+        pantry.map((g) => (
+          <div class="group">
+            <h3>{g.group}</h3>
+            <div class="shelf">
               {g.items.map((item) => (
-                <label>
-                  <input type="checkbox" data-item={item} id={`p-${slug(item)}`} />
-                  <span>{item}</span>
-                </label>
+                <button type="button" class="item" data-item={item.id} data-name={item.name} aria-pressed="false" aria-label={item.name} title={item.name}>
+                  <img src={`/cooking/pantry/${item.id}.webp`} alt="" width="320" height="320" />
+                  <span class="gone">Отсутствует</span>
+                </button>
               ))}
-            </fieldset>
-          ))
-        }
-      </div>
+            </div>
+          </div>
+        ))
+      }
       <div class="buy">
         <div class="buy-head">
           <h3>Купить <span class="count"></span></h3>
           <div class="buy-actions">
             <button type="button" class="btn copy">Скопировать список</button>
-            <button type="button" class="btn ghost reset">Сбросить отметки</button>
+            <button type="button" class="btn ghost reset">Всё есть</button>
           </div>
         </div>
         <ul class="buy-list"></ul>
         <p class="buy-empty" hidden>Всё есть — покупать ничего не нужно.</p>
+        <p class="credit">Фото упаковок: <a href="https://world.openfoodfacts.org">Open Food Facts</a> (CC BY-SA).</p>
         <p class="copied" role="status"></p>
       </div>
     </div>
@@ -152,32 +152,35 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
     });
   }
 
-  // Кладовка: отмеченное — есть; неотмеченное — в список покупок.
-  const boxes = [...document.querySelectorAll<HTMLInputElement>('.pantry input[data-item]')];
-  const have: string[] = load('pantry-have') ?? [];
+  // Кладовка: нажатие помечает продукт отсутствующим (серая карточка) — он попадает в «Купить».
+  const items = [...document.querySelectorAll<HTMLButtonElement>('.item[data-item]')];
+  const missing: string[] = load('pantry-missing') ?? [];
   const list = document.querySelector<HTMLUListElement>('.buy-list')!;
   const empty = document.querySelector<HTMLElement>('.buy-empty')!;
   const count = document.querySelector<HTMLElement>('.buy .count')!;
   const status = document.querySelector<HTMLElement>('.buy .copied')!;
-  const toBuy = () => boxes.filter((b) => !b.checked).map((b) => b.dataset.item!);
+  const isGone = (b: HTMLButtonElement) => b.getAttribute('aria-pressed') === 'true';
+  const toBuy = () => items.filter(isGone).map((b) => b.dataset.name!);
   const render = () => {
-    const items = toBuy();
-    list.replaceChildren(...items.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-    empty.hidden = items.length > 0;
-    count.textContent = items.length ? `(${items.length})` : '';
+    const names = toBuy();
+    list.replaceChildren(...names.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    empty.hidden = names.length > 0;
+    count.textContent = names.length ? `(${names.length})` : '';
     status.textContent = '';
   };
-  for (const b of boxes) {
-    b.checked = have.includes(b.dataset.item!);
-    b.addEventListener('change', () => {
-      save('pantry-have', boxes.filter((x) => x.checked).map((x) => x.dataset.item));
+  const persist = () => save('pantry-missing', items.filter(isGone).map((b) => b.dataset.item));
+  for (const b of items) {
+    b.setAttribute('aria-pressed', String(missing.includes(b.dataset.item!)));
+    b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(!isGone(b)));
+      persist();
       render();
     });
   }
   render();
   document.querySelector('.buy .reset')!.addEventListener('click', () => {
-    for (const b of boxes) b.checked = false;
-    save('pantry-have', []);
+    for (const b of items) b.setAttribute('aria-pressed', 'false');
+    persist();
     render();
   });
   document.querySelector('.buy .copy')!.addEventListener('click', async () => {
@@ -288,38 +291,76 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
     color: var(--muted);
     font-size: 15px;
   }
-  .pantry {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 14px;
+  .group + .group {
+    margin-top: 18px;
   }
-  .pantry fieldset {
-    margin: 0;
-    padding: 10px 16px 12px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-  }
-  .pantry legend {
-    padding: 0 6px;
-    font-weight: 600;
+  .group h3 {
+    margin: 0 0 8px;
     font-size: 15px;
-  }
-  .pantry label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    cursor: pointer;
-  }
-  .pantry input {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-    flex: none;
-  }
-  .pantry input:checked + span {
     color: var(--muted);
-    text-decoration: line-through;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+  }
+  .item {
+    position: relative;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    aspect-ratio: 1;
+    transition: transform 0.12s;
+  }
+  .item:active {
+    transform: scale(0.96);
+  }
+  .item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: filter 0.15s, opacity 0.15s;
+  }
+  .item .gone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4px 0;
+    background: rgb(40 40 40 / 0.78);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+  .item[aria-pressed='true'] {
+    background: #e4e4e4;
+  }
+  .item[aria-pressed='true'] img {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .item[aria-pressed='true'] .gone {
+    display: block;
+  }
+  .item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .credit {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .credit a {
+    color: inherit;
   }
   .buy {
     margin-top: 16px;
