@@ -28,13 +28,6 @@ export const pantry: { group: string; items: PantryItem[] }[] = [
     ],
   },
   {
-    group: 'Морозилка',
-    items: [
-      { id: 'fries', name: 'Картошка фри для аэрогриля (1 кг)' },
-      { id: 'meat', name: 'Мясо' },
-    ],
-  },
-  {
     group: 'Консервы',
     items: [
       { id: 'kajmak', name: 'Masa krówkowa' },
@@ -44,6 +37,14 @@ export const pantry: { group: string; items: PantryItem[] }[] = [
       { id: 'celery', name: 'Селера' },
       { id: 'mayo', name: 'Майонез' },
       { id: 'tomato', name: 'Томат' },
+    ],
+  },
+  {
+    group: 'Морозилка',
+    items: [
+      { id: 'fries', name: 'Картошка фри для аэрогриля (1 кг)' },
+      { id: 'meat', name: 'Мясо' },
+      { id: 'puff', name: 'Слоёное тесто (ciasto francuskie)' },
     ],
   },
 ];
