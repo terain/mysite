@@ -29,7 +29,7 @@ import { recipes } from '../../cooking/recipes';
         </button>
         <img class="photo" src={`/cooking/${r.slug}.webp`} alt={r.photo.alt} width="696" height="424" />
         <h2 id={`recipe-${r.slug}-title`}>{r.title}</h2>
-        <h3>Ингредиенты на {r.servings} порций</h3>
+        <h3>{r.servings ? `Ингредиенты на ${r.servings} порций` : 'Ингредиенты'}</h3>
         <dl class="ingredients">
           {r.ingredients.map((i) => (
             <>
