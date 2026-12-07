@@ -1,8 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { recipes } from '../../cooking/recipes';
-// Категория «Кулинария» раздела «Бэкенд»: карточки рецептов (фото + название).
-// По клику рецепт открывается поверх страницы (<dialog>), как карточки на главной.
+import { pantry } from '../../cooking/pantry';
+// Категория «Кулинария» раздела «Бэкенд». Разделы-полосы со переключателем «глаз» (свернуть/развернуть):
+// «Кладовка» — чек-лист продуктов (src/cooking/pantry.ts) и список покупок; «Десерты» — карточки рецептов,
+// рецепт открывается поверх страницы (<dialog>), как карточки на главной.
+// Отметки кладовки и свёрнутые разделы хранятся в браузере (localStorage).
+const slug = (s: string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
 // Новый рецепт — запись в src/cooking/recipes.ts и фото public/cooking/<slug>.webp.
 ---
 
@@ -10,16 +14,71 @@ import { recipes } from '../../cooking/recipes';
   <meta slot="head" name="robots" content="noindex" />
   <h1>Кулинария</h1>
 
-  <div class="recipes">
-    {
-      recipes.map((r) => (
-        <button type="button" class="recipe" data-open={`recipe-${r.slug}`} aria-haspopup="dialog">
-          <img src={`/cooking/${r.slug}.webp`} alt="" loading="lazy" width="696" height="424" />
-          <span>{r.title}</span>
-        </button>
-      ))
-    }
-  </div>
+  <section class="cat" data-cat="pantry">
+    <div class="bar">
+      <h2 id="cat-pantry">Кладовка</h2>
+      <button type="button" class="eye" role="switch" aria-checked="true" aria-labelledby="cat-pantry" aria-controls="body-pantry">
+        <span class="knob" aria-hidden="true">
+          <svg class="open" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+          <svg class="shut" viewBox="0 0 24 24"><path d="M3 10c2 3 5.2 4.5 9 4.5s7-1.5 9-4.5" /><path d="M6.5 13.2 5 15.5M12 14.5V17M17.5 13.2 19 15.5" /></svg>
+        </span>
+      </button>
+    </div>
+    <div class="body" id="body-pantry">
+      <p class="hint">Отметьте, что есть дома. Остальное соберётся в список покупок внизу.</p>
+      <div class="pantry">
+        {
+          pantry.map((g) => (
+            <fieldset>
+              <legend>{g.group}</legend>
+              {g.items.map((item) => (
+                <label>
+                  <input type="checkbox" data-item={item} id={`p-${slug(item)}`} />
+                  <span>{item}</span>
+                </label>
+              ))}
+            </fieldset>
+          ))
+        }
+      </div>
+      <div class="buy">
+        <div class="buy-head">
+          <h3>Купить <span class="count"></span></h3>
+          <div class="buy-actions">
+            <button type="button" class="btn copy">Скопировать список</button>
+            <button type="button" class="btn ghost reset">Сбросить отметки</button>
+          </div>
+        </div>
+        <ul class="buy-list"></ul>
+        <p class="buy-empty" hidden>Всё есть — покупать ничего не нужно.</p>
+        <p class="copied" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cat" data-cat="desserts">
+    <div class="bar">
+      <h2 id="cat-desserts">Десерты</h2>
+      <button type="button" class="eye" role="switch" aria-checked="true" aria-labelledby="cat-desserts" aria-controls="body-desserts">
+        <span class="knob" aria-hidden="true">
+          <svg class="open" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+          <svg class="shut" viewBox="0 0 24 24"><path d="M3 10c2 3 5.2 4.5 9 4.5s7-1.5 9-4.5" /><path d="M6.5 13.2 5 15.5M12 14.5V17M17.5 13.2 19 15.5" /></svg>
+        </span>
+      </button>
+    </div>
+    <div class="body" id="body-desserts">
+      <div class="recipes">
+        {
+          recipes.map((r) => (
+            <button type="button" class="recipe" data-open={`recipe-${r.slug}`} aria-haspopup="dialog">
+              <img src={`/cooking/${r.slug}.webp`} alt="" loading="lazy" width="696" height="424" />
+              <span>{r.title}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
   {
     recipes.map((r) => (
@@ -55,6 +114,82 @@ import { recipes } from '../../cooking/recipes';
 </Base>
 
 <script>
+  // Хранилище браузера может быть недоступно (приватный режим) — тогда просто без запоминания.
+  const load = (k: string) => {
+    try {
+      return JSON.parse(localStorage.getItem(k) || 'null');
+    } catch {
+      return null;
+    }
+  };
+  const save = (k: string, v: unknown) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {}
+  };
+
+  // Разделы: переключатель-«глаз» сворачивает и разворачивает содержимое.
+  const hiddenCats: string[] = load('cooking-hidden') ?? [];
+  for (const cat of document.querySelectorAll<HTMLElement>('.cat')) {
+    const id = cat.dataset.cat!;
+    const sw = cat.querySelector<HTMLButtonElement>('.eye')!;
+    const body = cat.querySelector<HTMLElement>('.body')!;
+    const set = (open: boolean) => {
+      sw.setAttribute('aria-checked', String(open));
+      body.hidden = !open;
+      cat.classList.toggle('closed', !open);
+    };
+    set(!hiddenCats.includes(id));
+    // Анимацию включаем только после начального состояния, чтобы свёрнутое не «переезжало» при загрузке.
+    requestAnimationFrame(() => requestAnimationFrame(() => cat.classList.add('ready')));
+    sw.addEventListener('click', () => {
+      const open = sw.getAttribute('aria-checked') !== 'true';
+      set(open);
+      const i = hiddenCats.indexOf(id);
+      if (open && i >= 0) hiddenCats.splice(i, 1);
+      if (!open && i < 0) hiddenCats.push(id);
+      save('cooking-hidden', hiddenCats);
+    });
+  }
+
+  // Кладовка: отмеченное — есть; неотмеченное — в список покупок.
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.pantry input[data-item]')];
+  const have: string[] = load('pantry-have') ?? [];
+  const list = document.querySelector<HTMLUListElement>('.buy-list')!;
+  const empty = document.querySelector<HTMLElement>('.buy-empty')!;
+  const count = document.querySelector<HTMLElement>('.buy .count')!;
+  const status = document.querySelector<HTMLElement>('.buy .copied')!;
+  const toBuy = () => boxes.filter((b) => !b.checked).map((b) => b.dataset.item!);
+  const render = () => {
+    const items = toBuy();
+    list.replaceChildren(...items.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+    empty.hidden = items.length > 0;
+    count.textContent = items.length ? `(${items.length})` : '';
+    status.textContent = '';
+  };
+  for (const b of boxes) {
+    b.checked = have.includes(b.dataset.item!);
+    b.addEventListener('change', () => {
+      save('pantry-have', boxes.filter((x) => x.checked).map((x) => x.dataset.item));
+      render();
+    });
+  }
+  render();
+  document.querySelector('.buy .reset')!.addEventListener('click', () => {
+    for (const b of boxes) b.checked = false;
+    save('pantry-have', []);
+    render();
+  });
+  document.querySelector('.buy .copy')!.addEventListener('click', async () => {
+    const text = 'Купить:\n' + toBuy().map((t) => `— ${t}`).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Список скопирован — вставьте в заметки или мессенджер.';
+    } catch {
+      status.textContent = 'Не получилось скопировать: выделите список и скопируйте вручную.';
+    }
+  });
+
   // Открыть рецепт поверх страницы; закрыть — крестик, клик мимо карточки или Esc.
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
     const dlg = document.getElementById(btn.dataset.open!) as HTMLDialogElement | null;
@@ -68,6 +203,184 @@ import { recipes } from '../../cooking/recipes';
 </script>
 
 <style>
+  /* Разделы: полоса с названием и переключателем-«глазом». */
+  .cat {
+    margin-top: 28px;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px 12px 20px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .bar h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .cat .body {
+    padding-top: 16px;
+  }
+  .eye {
+    position: relative;
+    flex: none;
+    width: 58px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .eye[aria-checked='false'] {
+    background: color-mix(in srgb, var(--text) 25%, transparent);
+  }
+  .eye:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 29px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: left 0.2s;
+  }
+  .eye[aria-checked='false'] .knob {
+    left: 3px;
+  }
+  .knob svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: #1d1d1b;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .eye[aria-checked='true'] .shut,
+  .eye[aria-checked='false'] .open {
+    display: none;
+  }
+  .cat:not(.ready) .eye,
+  .cat:not(.ready) .knob {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eye,
+    .knob {
+      transition: none;
+    }
+  }
+
+  /* Кладовка */
+  .hint {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .pantry {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .pantry fieldset {
+    margin: 0;
+    padding: 10px 16px 12px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .pantry legend {
+    padding: 0 6px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .pantry label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .pantry input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    flex: none;
+  }
+  .pantry input:checked + span {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .buy {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  .buy-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .buy h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .buy .count {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .buy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.ghost {
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .buy-list {
+    margin: 10px 0 0;
+    padding-left: 22px;
+    columns: 2 200px;
+  }
+  .buy-list li {
+    margin: 3px 0;
+  }
+  .buy-empty,
+  .copied {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .copied:empty {
+    display: none;
+  }
+
   .recipes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

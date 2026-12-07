@@ -15,7 +15,7 @@
 | `/yt_project` | yt_project: карточки ниш YouTube-канала | список `src/yt_project/niches.ts`, картинки `public/yt_project/` |
 | `/yt_project/<slug>` | Визитка ниши (картинка) | `src/pages/yt_project/[slug].astro` |
 | `/backend` | Бэкенд: карточки-категории (`/server` перенаправляет сюда) | `src/pages/backend/index.astro` (список `categories`) |
-| `/backend/cooking` | Кулинария: карточки рецептов, рецепт открывается поверх страницы | данные `src/cooking/recipes.ts`, фото `public/cooking/` |
+| `/backend/cooking` | Кулинария: разделы «Кладовка» (чек-лист и список покупок) и «Десерты» (карточки рецептов, открываются поверх страницы), разделы сворачиваются | `src/cooking/pantry.ts`, `src/cooking/recipes.ts`, фото `public/cooking/` |
 | `/backend/costs` | Расходы: «стакан» месячного бюджета от базового дохода, zł/€ | `src/pages/backend/costs.astro` (`BASE`, `RATE`, список `categories`) |
 | `/backend/device` | Устройство: схема работы сайта и сервера + карта всех ссылок (`src/sitemap/`); редиректы — `src/redirects.mjs` | `src/pages/backend/device.astro` |
 | `/uluchshayzer` | «Улучшайзер Pro»: розыгрыш под видом улучшения фото, пиксели собираются в портрет (картинка-цель зашита в страницу) | `src/pages/uluchshayzer.astro` |
