@@ -161,7 +161,8 @@ import { recipes } from '../../cooking/recipes';
   }
   .ingredients {
     display: grid;
-    grid-template-columns: 1fr max-content;
+    /* Количество — по содержимому, но не шире 12em: длинное («по вкусу, если…») переносится. */
+    grid-template-columns: 1fr auto;
     margin: 0 28px;
   }
   .ingredients dt,
@@ -171,6 +172,7 @@ import { recipes } from '../../cooking/recipes';
     border-top: 1px solid var(--border);
   }
   .ingredients dd {
+    max-width: 12em;
     text-align: right;
     font-variant-numeric: tabular-nums;
     padding-left: 16px;
