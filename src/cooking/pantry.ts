@@ -1,7 +1,7 @@
 // Кладовка на /backend/cooking: карточки-картинки по мини-группам. Нажатие делает карточку серой
 // с подписью «Отсутствует», такие продукты собираются в список «Купить».
 // Картинки — public/cooking/pantry/<id>.webp (мука, сахар, яйца, молоко, masa krówkowa, кукуруза, ананас — фото от владельца сайта;
-// мясо — заглушка-эмодзи (Noto Color Emoji); остальное — Open Food Facts, CC BY-SA; желе — ecsmedia.pl).
+// мясо — фото от владельца сайта (реклама Biedronka, обрезана); остальное — Open Food Facts, CC BY-SA; желе — ecsmedia.pl).
 export interface PantryItem {
   id: string;
   name: string; // для списка покупок и подсказки
