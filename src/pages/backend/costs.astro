@@ -22,6 +22,13 @@ interface Category {
 const categories: Category[] = [
   { id: 'housing', title: 'Жильё', color: '#9a9a96', items: [{ what: 'Жильё', amount: 1400 }] },
   {
+    id: 'food',
+    title: 'Еда',
+    color: '#5f9e6e',
+    items: [{ what: 'Еда (резерв)', amount: 800 }],
+    note: 'Самая непредсказуемая категория: от месяца к месяцу разнится, поэтому сумма — резерв.',
+  },
+  {
     id: 'services',
     title: 'Сервисы',
     color: '#e8894a',
@@ -33,13 +40,6 @@ const categories: Category[] = [
       { what: 'Сервер (Hetzner)', amount: 18 },
       { what: 'Boosty', amount: 16 },
     ],
-  },
-  {
-    id: 'food',
-    title: 'Еда',
-    color: '#5f9e6e',
-    items: [{ what: 'Еда (резерв)', amount: 800 }],
-    note: 'Самая непредсказуемая категория: от месяца к месяцу разнится, поэтому сумма — резерв.',
   },
 ];
 
